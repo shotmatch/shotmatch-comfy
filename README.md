@@ -10,8 +10,8 @@ The nodes send your picture to the [ShotMatch](https://shotmatch.io) API and ret
 
 You need ComfyUI 0.4.0 or newer.
 
-- **ComfyUI-Manager:** search for "ShotMatch" (once the pack is on the registry).
-- **By hand:** put this folder in `ComfyUI/custom_nodes/` and restart ComfyUI. There is nothing else to install.
+- **ComfyUI-Manager:** not listed yet. Install by hand for now.
+- **By hand:** in `ComfyUI/custom_nodes/`, run `git clone https://github.com/shotmatch/shotmatch-comfy`, then restart ComfyUI. There is nothing else to install.
 
 ## API key
 
