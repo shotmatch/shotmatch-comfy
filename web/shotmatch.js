@@ -47,7 +47,7 @@ function panel() {
   const actions = make("div", {}, "display:flex;gap:8px;align-items:center;");
   const link = make("a", { href: KEY_PAGE, target: "_blank", rel: "noopener noreferrer", textContent: "Create a key" },
     "color:inherit;text-decoration:underline;");
-  const note = make("div", {}, "font-size:12px;opacity:.75;");
+  const note = make("div", {}, "font-size:12px;opacity:.75;overflow-wrap:anywhere;");
   row.append(field, save);
   actions.append(check, remove, link);
   root.append(status, row, actions, note);
@@ -93,7 +93,7 @@ function panel() {
     if (!local && location.protocol === "http:" && !environment) {
       notes.push("This page is not encrypted (http): the key can be read on the network while you save it.");
     }
-    notes.push(`Saved in ${state.file}, never in workflows or pictures.`);
+    notes.push("The key is kept in the file .shotmatch/api_key.txt of the home folder, never in workflows or pictures.");
     note.textContent = notes.join(" ");
   }
 

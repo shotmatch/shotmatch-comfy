@@ -59,7 +59,7 @@ def _on_network() -> bool:
 
 
 def _state() -> dict:
-    state = {"source": None, "ends": None, "file": str(keys.key_file()), "shared": _on_network()}
+    state = {"source": None, "ends": None, "shared": _on_network()}
     try:
         key, state["source"] = keys.find_api_key()
     except ShotMatchError as error:
