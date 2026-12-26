@@ -262,7 +262,7 @@ class Mock:
                 self.validate(params["effects"], "FilmEffectsParams")
             elif step["type"] == "adjust":
                 self.validate(params["settings"], "AdjustSettings")
-            elif list(params) != [{"preset": "preset_name", "ntsc": "preset", "camera": "preset"}[step["type"]]]:
+            elif list(params) != [{"preset": "preset_name", "paper": "paper", "ntsc": "preset", "camera": "preset"}[step["type"]]]:
                 self.problems.append(f"wrong step {step}")
 
     async def submit_clip(self, request):

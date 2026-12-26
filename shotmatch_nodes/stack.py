@@ -11,11 +11,12 @@ from .errors import ShotMatchError
 # The order the ShotMatch engine uses: light through the lens, colour, film, then tape.
 # It does not depend on the order of the nodes.
 ORDER = (
-    "lens", "adjust", "look", "bloom", "halation", "chromatic_aberration", "vignette", "scratch_dust",
-    "flicker", "grain", "vhs",
+    "lens", "adjust", "look", "paper", "bloom", "halation", "chromatic_aberration", "vignette",
+    "scratch_dust", "flicker", "grain", "vhs",
 )
 LABELS = {
-    "lens": "Lens", "adjust": "Adjust", "look": "Look", "bloom": "Bloom", "halation": "Halation",
+    "lens": "Lens", "adjust": "Adjust", "look": "Look", "paper": "Print Paper", "bloom": "Bloom",
+    "halation": "Halation",
     "chromatic_aberration": "Chromatic Aberration", "vignette": "Vignette", "scratch_dust": "Scratches & Dust",
     "flicker": "Flicker", "grain": "Grain", "vhs": "VHS",
 }
@@ -42,7 +43,7 @@ def _is_active(kind: str, settings: dict, clip: bool) -> bool:
         return False  # a still has no flicker, only a change of exposure
     if kind == "adjust":
         return settings["strength"] > 0 and any(settings["settings"].values())
-    if kind in ("look", "vhs"):
+    if kind in ("look", "paper", "vhs"):
         return settings["strength"] > 0
     return settings["intensity"] > 0
 
@@ -77,6 +78,8 @@ def _steps(items, index: int, clip: bool) -> list[dict]:
             steps.append(_step("adjust", {"settings": settings["settings"]}, settings["strength"]))
         elif kind == "look":
             steps.append(_step("preset", {"preset_name": settings["preset"]}, settings["strength"]))
+        elif kind == "paper":
+            steps.append(_step("paper", {"paper": settings["paper"]}, settings["strength"]))
         elif kind == "vhs":
             engine = "ntsc" if settings["preset"].startswith("vhs_") else "camera"
             steps.append(_step(engine, {"preset": settings["preset"]}, settings["strength"]))

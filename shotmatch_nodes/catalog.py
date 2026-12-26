@@ -29,6 +29,11 @@ FILMS = [
 FORMATS = [
     "super_8", "standard_16", "super_16", "academy_35", "super_35", "35mm_8perf", "65mm_5perf", "65mm_15perf",
 ]
+# Menu name -> id in the API: the ids are product names.
+PAPERS = {
+    "photo_neutral": "endura_premier", "photo_soft": "portra_endura", "photo_vivid": "supra_endura",
+    "photo_blue_green": "crystal_archive", "cinema_print": "vision_2383", "cinema_print_deep": "vision_2393",
+}
 METHODS = ["natural", "direct", "smooth", "balanced"]
 BLENDS = ["uniform", "horizontal", "vertical", "diagonal", "radial"]
 ERAS = ["silent_1920s", "home_movie_8mm", "print_70s", "film_16mm"]

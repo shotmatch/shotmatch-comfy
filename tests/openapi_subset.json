@@ -1,5 +1,5 @@
 {
- "source": "https://shotmatch.io/docs/openapi.json, read 2026-12-26",
+ "source": "https://shotmatch.io/docs/openapi.json, read 2026-12-26 The paper step comes from the next API version, not public yet on 2026-12-26.",
  "paths": {
   "/match": {
    "request": "MatchRequest",
@@ -1378,6 +1378,7 @@
      "enum": [
       "preset",
       "custom_preset",
+      "paper",
       "adjust",
       "effect",
       "spatial_fx",

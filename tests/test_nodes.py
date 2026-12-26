@@ -55,14 +55,36 @@ def test_full_chain_is_one_call_in_engine_order(run, mock, names):
     run(Render, image=picture(), stack=chain(*names), mode="render", credit_limit=2)
     (path, body), = mock.submits
     assert path == "/stacks/apply" and mock.balance == 98
-    assert [s["type"] for s in body["steps"]] == ["effect", "adjust", "preset", "effect", "effect", "ntsc"]
+    assert [s["type"] for s in body["steps"]] == [
+        "effect", "adjust", "preset", "paper", "effect", "effect", "ntsc",
+    ]
     assert [list(s["params"]["effects"]) for s in body["steps"] if s["type"] == "effect"] == [
         ["lens"], ["bloom"], ["bloom", "chromatic_aberration", "vignette", "scratch_dust", "noise"],
     ]
-    bloom, film = body["steps"][3]["params"]["effects"]["bloom"], body["steps"][4]["params"]["effects"]
+    bloom, film = body["steps"][4]["params"]["effects"]["bloom"], body["steps"][5]["params"]["effects"]
     assert "color_tint" not in bloom and film["bloom"]["color_tint"] == "#ff3c0a"
     assert film["noise"]["engine"] == "emulsion" and film["noise"]["intensity"] == 0.24
     assert film["chromatic_aberration"]["red_shift"] == -film["chromatic_aberration"]["blue_shift"]
+
+
+def test_print_paper(run, mock):
+    value = SETTINGS["PrintPaper"].execute(paper="cinema_print", strength=0.6).result[0]
+    value = SETTINGS["Look"].execute(preset="nordic", strength=0.7, stack=value).result[0]
+    run(Render, image=picture(), stack=value, mode="render", credit_limit=2)
+    (path, body), = mock.submits
+    assert path == "/stacks/apply" and mock.balance == 98
+    assert body["steps"][1] == {
+        "type": "paper", "enabled": True, "intensity": 0.6, "params": {"paper": "vision_2383"},
+    }
+    assert stack.image_request(chain("PrintPaper", strength=0.0))[2] == 0
+
+
+def test_print_paper_refused_by_the_api(run, mock):
+    refusal = {"error": "Validation error", "details": [{"msg": "Input should be 'preset' or 'adjust'"}]}
+    mock.submit_answers = [(400, refusal, {})]
+    with pytest.raises(ShotMatchError, match="400.*Nothing was processed.*Print Paper may not be available"):
+        run(Render, image=picture(), stack=chain("PrintPaper"), mode="render", credit_limit=2)
+    assert len(mock.submits) == 1 and mock.balance == 100
 
 
 def test_effects_alone_are_one_call_at_one_credit(run, mock):

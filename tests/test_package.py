@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SOCKETS = ("IMAGE", "VIDEO", "SHOTMATCH_STACK")
 # Permanent once published: saved workflows refer to them.
 NODE_IDS = [
-    "ShotMatchAdjust", "ShotMatchLook", "ShotMatchGrain", "ShotMatchHalation", "ShotMatchBloom", "ShotMatchLens",
-    "ShotMatchVignette", "ShotMatchChromaticAberration", "ShotMatchScratchesDust", "ShotMatchVHS",
+    "ShotMatchAdjust", "ShotMatchLook", "ShotMatchPrintPaper", "ShotMatchGrain", "ShotMatchHalation",
+    "ShotMatchBloom", "ShotMatchLens", "ShotMatchVignette", "ShotMatchChromaticAberration", "ShotMatchScratchesDust", "ShotMatchVHS",
     "ShotMatchFlicker", "ShotMatchRender", "ShotMatchOneClickLook", "ShotMatchRenderClip", "ShotMatchColorMatch",
     "ShotMatchExportLUT",
 ]

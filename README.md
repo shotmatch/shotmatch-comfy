@@ -20,7 +20,13 @@ Create a key at https://shotmatch.io/account/api-keys, then choose one of these:
 - Set the `SHOTMATCH_API_KEY` environment variable, then restart ComfyUI.
 - Save the key, alone, in a text file named `api_key.txt` in a folder named `.shotmatch` in your home folder (`C:\Users\you\.shotmatch\api_key.txt` on Windows, `~/.shotmatch/api_key.txt` on macOS and Linux).
 
-If both exist, the environment variable is used. There is no key field on the nodes, on purpose: ComfyUI saves node fields in workflows and inside the pictures it writes.
+On a remote Linux machine, this command asks for the key without showing it, and saves it for your user only:
+
+```
+bash -c 'umask 077; mkdir -p ~/.shotmatch; read -rsp "ShotMatch API key: " k; echo; printf %s "$k" > ~/.shotmatch/api_key.txt; chmod 600 ~/.shotmatch/api_key.txt'
+```
+
+The file is read at each run, so no restart is needed. If both exist, the environment variable is used. There is no key field on the nodes, on purpose: ComfyUI saves node fields in workflows and inside the pictures it writes.
 
 Anyone who can run workflows on your ComfyUI can spend your credits. Keep this in mind before opening it to a network.
 
@@ -29,7 +35,7 @@ Anyone who can run workflows on your ComfyUI can spend your credits. Keep this i
 1. Add the settings you want, such as Grain and Halation, and chain them by their `stack` connection. They are free and send nothing.
 2. Connect the last one to **ShotMatch Render**. The whole chain is sent in **one call**, so ten settings cost the same as two, and the picture is processed once.
 
-The order of the nodes does not matter: ShotMatch always works in the order lens, adjust, look, bloom, halation, chromatic aberration, vignette, scratches and dust, grain, tape. If the same node is in the chain twice, the last one is used.
+The order of the nodes does not matter: ShotMatch always works in the order lens, adjust, look, print paper, bloom, halation, chromatic aberration, vignette, scratches and dust, grain, tape. If the same node is in the chain twice, the last one is used.
 
 In a hurry? **One-Click Look** gives a complete look in a single node.
 
@@ -42,6 +48,7 @@ All nodes are in the `ShotMatch` menu.
 | **Settings** | | |
 | Adjust | Exposure, contrast, tone, colour | free |
 | Look / Film Stock | Colour look or film stock emulation | free |
+| Print Paper | Photo paper or cinema print, after the look | free |
 | Grain | Emulsion grain by film type and format | free |
 | Halation | Red-orange halo around bright areas | free |
 | Bloom | Neutral glow around bright areas | free |
@@ -65,7 +72,7 @@ All nodes are in the `ShotMatch` menu.
 |---|---|
 | Look alone | 1 |
 | Any mix of Grain, Lens, Vignette, Chromatic Aberration, Scratches & Dust, and either Halation or Bloom | 1 |
-| Anything else: Adjust, VHS / MiniDV, Halation with Bloom, or a Look with other settings | 2 |
+| Anything else: Adjust, Print Paper, VHS / MiniDV, Halation with Bloom, or a Look with other settings | 2 |
 | Nothing, or everything at zero | free |
 
 Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 26 December 2026. Current prices: https://shotmatch.io/pricing
@@ -79,10 +86,11 @@ Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 
 ### Notes on some nodes
 
 - **Look / Film Stock:** the menu lists looks with neutral names. For any other preset, film stocks included, type its id in `other_preset_id`. The [public list](https://shotmatch.io/api/v1/presets) gives every id.
+- **Print Paper:** `photo_neutral`, `photo_soft`, `photo_vivid` and `photo_blue_green` are photo papers. `cinema_print` and `cinema_print_deep` are cinema prints, with deeper blacks and more contrast.
 - **Grain:** smaller formats show larger grain. In a batch, each image gets the next `grain_seed`.
 - **Lens:** some lenses bend the picture a little, so a mask made before may no longer fit exactly.
 - **Scratches & Dust:** `era` sets everything. Move `dust`, `hairs` or `scratches` above -1 to choose your own value.
-- **Export LUT:** compare an image before and after a colour change (Adjust, Look or Color Match). A LUT cannot hold grain, glow or lens effects.
+- **Export LUT:** compare an image before and after a colour change (Adjust, Look, Print Paper or Color Match). A LUT cannot hold grain, glow or lens effects.
 - **Render Clip:** up to 90 seconds and 1 GB. Every started second is counted in the estimate; ShotMatch charges from the duration it measures. A render can take many minutes. An MP4 is sent as it is, and other sources are first encoded by ComfyUI. Plans below Business return at most 1920 pixels on the long side.
 
 ## Good to know
@@ -100,6 +108,7 @@ In `example_workflows`, also listed in ComfyUI under Workflow > Browse Templates
 - `one_click_look_1_credit`: one node, one look.
 - `full_chain_2_credits`: eight settings nodes, one call.
 - `match_then_film_finish_2_credits`: match a reference, then add grain and halation.
+- `demo_film_finish`: generate an image with Krea 2, add look, print paper, grain and halation, then compare before and after (2 credits). It needs a recent ComfyUI and the Krea 2 Turbo model files.
 
 ## Privacy
 

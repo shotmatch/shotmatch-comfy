@@ -90,6 +90,23 @@ class ShotMatchLook(io.ComfyNode):
         return _out(stack, "look", preset=preset, strength=strength)
 
 
+class ShotMatchPrintPaper(io.ComfyNode):
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return _schema(
+            "ShotMatchPrintPaper", "Print Paper", "The photo paper or cinema print the picture ends up on.",
+            [
+                io.Combo.Input("paper", options=list(catalog.PAPERS), default="cinema_print",
+                               tooltip="Photo papers are softer, cinema prints have deeper blacks."),
+                _unit("strength", 1.0, "1 = the whole print."),
+            ],
+        )
+
+    @classmethod
+    def execute(cls, paper, strength, stack=None) -> io.NodeOutput:
+        return _out(stack, "paper", paper=catalog.PAPERS[paper], strength=strength)
+
+
 class ShotMatchGrain(io.ComfyNode):
     @classmethod
     def define_schema(cls) -> io.Schema:
@@ -246,6 +263,7 @@ class ShotMatchFlicker(io.ComfyNode):
 
 
 NODES = [
-    ShotMatchAdjust, ShotMatchLook, ShotMatchGrain, ShotMatchHalation, ShotMatchBloom, ShotMatchLens,
-    ShotMatchVignette, ShotMatchChromaticAberration, ShotMatchScratchesDust, ShotMatchVHS, ShotMatchFlicker,
+    ShotMatchAdjust, ShotMatchLook, ShotMatchPrintPaper, ShotMatchGrain, ShotMatchHalation, ShotMatchBloom,
+    ShotMatchLens, ShotMatchVignette, ShotMatchChromaticAberration, ShotMatchScratchesDust, ShotMatchVHS,
+    ShotMatchFlicker,
 ]

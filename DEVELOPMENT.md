@@ -16,7 +16,8 @@ Run the tests, change `version` in `pyproject.toml` and `CHANGELOG.md`, then `co
 - Node ids, input names and their order are permanent once published: saved workflows depend on them. Add new inputs at the end.
 - Bloom and halation share one block in the API. Using both needs two steps, so the stack endpoint and 2 credits.
 - For clips, the grain seed goes in `grain_seed`, which the API changes on each frame, and not in the grain block.
-- Left out: the features that call an outside AI provider, and print paper, which the public API does not offer.
+- Left out: the features that call an outside AI provider.
+- Print Paper follows the contract of the next API version (`paper` step). Until it is live the API answers 400 and the node says so. Do not publish the pack before that.
 
 ## Sources, read on 2026-12-26
 
