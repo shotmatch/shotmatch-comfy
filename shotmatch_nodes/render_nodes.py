@@ -151,7 +151,7 @@ class ShotMatchRender(io.ComfyNode):
             description=(
                 "Applies the whole chain of settings in one ShotMatch call, always in the engine's order. "
                 "Per image: 1 credit for effects alone (Grain, Halation or Bloom, Lens, Vignette, Chromatic "
-                "Aberration, Scratches & Dust) or a Look alone, 2 credits for anything else. Empty chain: free."
+                "Aberration, Scratches & Dust) or a Look alone, 2 credits for anything else. Empty chain: nothing is sent."
             ),
             inputs=[
                 _image_input(),
@@ -214,7 +214,7 @@ class ShotMatchColorMatch(io.ComfyNode):
             node_id="ShotMatchColorMatch",
             display_name="ShotMatch Color Match (1 credit per image)",
             category="ShotMatch/Color",
-            description="Gives an image the colours of 1 to 4 reference images. The references are free.",
+            description="Gives an image the colours of 1 to 4 reference images. The references cost nothing more.",
             inputs=[
                 _image_input(),
                 io.Image.Input("reference", tooltip="One image for the whole batch, or one per image."),

@@ -114,9 +114,9 @@ function panel() {
 
   save.onclick = async () => {
     if (!field.value.trim()) return say("Paste your key first.", true);
-    if (await run("Checking your key (free)…", "", { key: field.value })) field.value = "";
+    if (await run("Checking your key, this uses no credits…", "", { key: field.value })) field.value = "";
   };
-  check.onclick = () => run("Checking (free)…", "/check", {});
+  check.onclick = () => run("Checking, this uses no credits…", "/check", {});
   remove.onclick = () => {
     if (!remove.dataset.sure) {
       remove.dataset.sure = "yes";
@@ -136,7 +136,7 @@ function panel() {
 
   call("").then((state) => {
     show(state);
-    if (state.source) run("Checking (free)…", "/check", {});
+    if (state.source) run("Checking, this uses no credits…", "/check", {});
   }, (error) => say(error.message, true));
   return root;
 }

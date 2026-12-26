@@ -1,4 +1,4 @@
-"""Settings nodes: free, instant, nothing is sent. They chain through the `stack` connection."""
+"""Settings nodes: they only hold choices, nothing is sent. They chain through the `stack` connection."""
 
 from comfy_api.latest import io
 
@@ -7,7 +7,7 @@ from .errors import ShotMatchError
 
 StackType = io.Custom("SHOTMATCH_STACK")
 CATEGORY = "ShotMatch/Settings"
-FREE = " Free: only the Render node uses credits."
+WHO_PAYS = " This node only holds your choices. The credits are used by Render."
 
 
 def _schema(node_id: str, name: str, description: str, inputs: list) -> io.Schema:
@@ -15,7 +15,7 @@ def _schema(node_id: str, name: str, description: str, inputs: list) -> io.Schem
         node_id=node_id,
         display_name=f"ShotMatch {name}",
         category=CATEGORY,
-        description=description + FREE,
+        description=description + WHO_PAYS,
         inputs=[
             StackType.Input("stack", optional=True, tooltip="Settings from another ShotMatch node, if any."),
             *inputs,

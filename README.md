@@ -6,7 +6,7 @@ Make your ComfyUI images look like they were shot on film: colour looks, film gr
 
 You choose the settings in ComfyUI. Your image is then sent to the [ShotMatch](https://shotmatch.io) service, which returns the finished image. Your graphics card does nothing, and no AI redraws your picture: only its colour and texture change, and some lenses bend it slightly.
 
-**You need a ShotMatch account.** Each image costs 1 or 2 credits. A free account comes with 15 credits, once ([plans and prices](https://shotmatch.io/pricing)).
+**You need a ShotMatch account.** Each image costs 1 or 2 credits. See [plans and prices](https://shotmatch.io/pricing).
 
 <!-- PICTURE graph: docs/graph.jpg -->
 
@@ -31,14 +31,14 @@ An API key is a long password that lets ComfyUI use your ShotMatch account.
 3. Type a name in the **Name your key** field, for example `ComfyUI`, and click **Create**.
 4. Click **Copy** right away. The whole key is shown only once. If you lose it, create another one.
 
-Every plan can use the API, the free one included.
+A new account has 15 credits, given once. After that, you need a plan or a credit pack: see [plans and prices](https://shotmatch.io/pricing).
 
 ## 3. Paste the key in ComfyUI
 
 1. In ComfyUI, click the gear (**Settings**) at the bottom left, then **ShotMatch** in the list.
 2. Paste the key and click **Save**.
 
-The key is checked at once, for free. The panel then shows your plan and the credits you have left. Extra spaces and line breaks are removed for you. **Remove** deletes the key from this computer.
+The key is checked at once. This check costs no credits. The panel then shows your plan and the credits you have left. Extra spaces and line breaks are removed for you. **Remove** deletes the key from this computer.
 
 <!-- PICTURE panel: docs/settings_panel.png -->
 
@@ -54,8 +54,8 @@ The key is checked at once, for free. The panel then shows your plan and the cre
 
 ## 5. How the chain works
 
-- **Settings nodes** (Look, Grain, Halation…) are free. They only hold your choices. Connect them one after the other by their `stack` dots.
-- **ShotMatch Render** is the one that pays. Connect your image and the last settings node to it. The whole chain goes in one call, so ten settings cost the same as two.
+- **Settings nodes** (Look, Grain, Halation…) only hold your choices. The credits are used by Render. Connect them one after the other by their `stack` dots.
+- **ShotMatch Render** processes the image and uses the credits. Connect your image and the last settings node to it. The whole chain goes in one call, so ten settings cost the same as two.
 - **The order does not matter.** ShotMatch always works in this order: lens, adjust, look, print paper, bloom, halation, chromatic aberration, vignette, scratches and dust, grain, tape. If the same node is there twice, the last one is used.
 
 In a hurry? **One-Click Look** gives a complete look in one node, for 1 credit.
@@ -66,19 +66,19 @@ To add one, double-click an empty spot of the graph and type `ShotMatch`.
 
 | Node | What it does | Credits |
 |---|---|---|
-| **Settings** | | |
-| Adjust | Exposure, contrast, tone, colour | free |
-| Look / Film Stock | Colour look or film stock emulation | free |
-| Print Paper | Photo paper or cinema print, after the look | free |
-| Grain | Emulsion grain by film type and format | free |
-| Halation | Red-orange halo around bright areas | free |
-| Bloom | Neutral glow around bright areas | free |
-| Lens | 12 vintage lenses and filters | free |
-| Vignette | Darker edges | free |
-| Chromatic Aberration | Colour fringes | free |
-| Scratches & Dust | Dust, hairs and scratches by era | free |
-| VHS / MiniDV | Tape and camcorder look | free |
-| Flicker | Old projector flicker, for clips only | free |
+| **Settings: no image is processed here, you pay when you run Render** | | |
+| Adjust | Exposure, contrast, tone, colour | — |
+| Look / Film Stock | Colour look or film stock emulation | — |
+| Print Paper | Photo paper or cinema print, after the look | — |
+| Grain | Emulsion grain by film type and format | — |
+| Halation | Red-orange halo around bright areas | — |
+| Bloom | Neutral glow around bright areas | — |
+| Lens | 12 vintage lenses and filters | — |
+| Vignette | Darker edges | — |
+| Chromatic Aberration | Colour fringes | — |
+| Scratches & Dust | Dust, hairs and scratches by era | — |
+| VHS / MiniDV | Tape and camcorder look | — |
+| Flicker | Old projector flicker, for clips only | — |
 | **Render** | | |
 | Render | Applies the chain to images | 1 or 2 per image, see below |
 | One-Click Look | Colour, grain, glow and vignette, ready-made | 1 per image |
@@ -94,7 +94,7 @@ To add one, double-click an empty spot of the graph and type `ShotMatch`.
 | Look alone | 1 |
 | Any mix of Grain, Lens, Vignette, Chromatic Aberration, Scratches & Dust, and either Halation or Bloom | 1 |
 | Anything else: Adjust, Print Paper, VHS / MiniDV, Halation with Bloom, or a Look with other settings | 2 |
-| Nothing, or everything at zero | free |
+| Nothing, or everything at zero | 0, nothing is sent |
 
 Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 26 December 2026. Current prices: https://shotmatch.io/pricing
 
