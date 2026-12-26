@@ -4,3 +4,10 @@ __pycache__/
 .venv/
 .env
 api_key.txt
+
+.env*
+*.key
+*.pem
+node_modules/
+dist/
+build/

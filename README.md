@@ -85,4 +85,4 @@ Write to hello@shotmatch.io. Never send your API key.
 
 ## Licence
 
-MIT (proposal, to be confirmed by the owner before publication). It covers this client only, not the ShotMatch service.
+MIT, for the files of this repository only. The ShotMatch service, its processing engine and its film data are not part of it and stay proprietary.

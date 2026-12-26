@@ -114,7 +114,9 @@ def test_out_of_range_values_are_clipped():
 
 
 def test_over_25_mb_uses_jpeg_then_stops(monkeypatch):
-    image = torch.rand(64, 64, 3)
+    # A soft gradient with light fixed noise: like a photo, always smaller as a JPEG than as a PNG.
+    noise = torch.rand(256, 256, 3, generator=torch.Generator().manual_seed(1)) * 0.05
+    image = torch.linspace(0.1, 0.9, 256).view(1, 256, 1) + noise
     size = len(images.encode(image)[0])
     monkeypatch.setattr(images, "MAX_UPLOAD", size - 1)
     assert images.encode(image)[1] == "image/jpeg"

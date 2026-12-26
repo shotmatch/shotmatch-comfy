@@ -2,12 +2,9 @@
 
 Not included in the published archive (see `.comfyignore`).
 
-## Before publishing
+## Release
 
-1. Confirm the licence, and remove the "proposal" note in `README.md`.
-2. Fill `PublisherId` and `Repository` in `pyproject.toml`. The publisher ID and the pack name `shotmatch` are permanent.
-3. Try the pack in a real ComfyUI, with one real image per node. The tests use a mock server.
-4. `comfy node publish` (Comfy CLI) asks for the registry key and publishes.
+Run the tests, change `version` in `pyproject.toml` and `CHANGELOG.md`, then `comfy node publish` (Comfy CLI).
 
 ## Choices
 
