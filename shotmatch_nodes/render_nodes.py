@@ -29,12 +29,13 @@ def _check_cancel() -> None:
     throw_exception_if_processing_interrupted()
 
 
-def _show(cls, text: str) -> None:
-    """Text on the node itself, and in the console."""
+def _show(cls, text: str) -> str:
+    """Text on the node while the job runs, and in the console. Also given by the info output."""
     from server import PromptServer
 
     logging.info("[ShotMatch] %s", text)
     PromptServer.instance.send_progress_text(text, cls.hidden.unique_id)
+    return text
 
 
 def _credits(number: int) -> str:
@@ -57,6 +58,10 @@ def _image_input():
     return io.Image.Input("image", tooltip="Each image of a batch is processed and paid separately.")
 
 
+def _info_output():
+    return io.String.Output(display_name="info", tooltip="Price and result. Connect it to Preview as Text to keep it.")
+
+
 def _check_limit(cost: int, credit_limit: int, what: str) -> None:
     if cost > credit_limit:
         raise ShotMatchError(
@@ -65,7 +70,7 @@ def _check_limit(cost: int, credit_limit: int, what: str) -> None:
         )
 
 
-async def _process(cls, images, requests, credit_limit, references=()) -> torch.Tensor:
+async def _process(cls, images, requests, credit_limit, references=()) -> tuple[torch.Tensor, str]:
     """Send each image of the batch. `requests` holds one (path, payload, credits) per image."""
     rgb, alpha = pictures.split_alpha(images)
     count, height, width = rgb.shape[:3]
@@ -119,7 +124,7 @@ async def _process(cls, images, requests, credit_limit, references=()) -> torch.
             keys.append(key)
             await progress.execution.set_progress(value=index + 1, max_value=count)
 
-        _show(cls, _summary(f"{count} image(s) done", cost, client))
+        info = _show(cls, _summary(f"{count} image(s) done", cost, client))
 
     # Delivered: from here ComfyUI's own cache keeps the result.
     for key in keys:
@@ -127,7 +132,7 @@ async def _process(cls, images, requests, credit_limit, references=()) -> torch.
     output = torch.stack(results)
     if alpha is not None:
         output = torch.cat([output, alpha.detach().to(output.device, output.dtype)], dim=-1)
-    return output
+    return output, info
 
 
 def _summary(done: str, cost: int, client: api.Client) -> str:
@@ -154,7 +159,7 @@ class ShotMatchRender(io.ComfyNode):
                 _mode(),
                 _credit_limit(8),
             ],
-            outputs=[io.Image.Output(display_name="image")],
+            outputs=[io.Image.Output(display_name="image"), _info_output()],
             hidden=[io.Hidden.unique_id],
         )
 
@@ -163,9 +168,10 @@ class ShotMatchRender(io.ComfyNode):
         requests = [stacks.image_request(stack, index) for index in range(image.shape[0])]
         cost = sum(credits for _, _, credits in requests)
         if mode == COST_ONLY or cost == 0:
-            _show(cls, f"{_credits(cost)} for {image.shape[0]} image(s): {stacks.describe(stack)}")
-            return io.NodeOutput(image)
-        return io.NodeOutput(await _process(cls, image, requests, credit_limit))
+            return io.NodeOutput(
+                image, _show(cls, f"{_credits(cost)} for {image.shape[0]} image(s): {stacks.describe(stack)}")
+            )
+        return io.NodeOutput(*await _process(cls, image, requests, credit_limit))
 
 
 class ShotMatchOneClickLook(io.ComfyNode):
@@ -197,7 +203,8 @@ class ShotMatchOneClickLook(io.ComfyNode):
             return io.NodeOutput(image)
         payload = {"color_intensity": color_strength, "effects_intensity": effects_strength, "intensity": 1.0}
         requests = [(f"/looks/{look}/apply", payload, 1)] * image.shape[0]
-        return io.NodeOutput(await _process(cls, image, requests, credit_limit))
+        output, _ = await _process(cls, image, requests, credit_limit)
+        return io.NodeOutput(output)
 
 
 class ShotMatchColorMatch(io.ComfyNode):
@@ -238,7 +245,8 @@ class ShotMatchColorMatch(io.ComfyNode):
                 "method": method, "blend_mode": blend, "intensity": strength,
                 "params": {"intensity": strength, "seed": 0},
             }, 1)
-        return io.NodeOutput(await _process(cls, image, [request] * image.shape[0], credit_limit, references))
+        output, _ = await _process(cls, image, [request] * image.shape[0], credit_limit, references)
+        return io.NodeOutput(output)
 
 
 class ShotMatchExportLUT(io.ComfyNode):
@@ -311,7 +319,7 @@ class ShotMatchRenderClip(io.ComfyNode):
                 _mode(),
                 _credit_limit(15),
             ],
-            outputs=[io.Video.Output(display_name="video")],
+            outputs=[io.Video.Output(display_name="video"), _info_output()],
             hidden=[io.Hidden.unique_id],
             is_experimental=True,
         )
@@ -323,8 +331,8 @@ class ShotMatchRenderClip(io.ComfyNode):
         seconds = await asyncio.to_thread(video.get_duration)
         cost = _clip_cost(seconds, quality)
         if mode == COST_ONLY:
-            _show(cls, f"About {_credits(cost)} for {seconds:.1f} s: {stacks.describe(stack, clip=True)}")
-            return io.NodeOutput(video)
+            info = _show(cls, f"About {_credits(cost)} for {seconds:.1f} s: {stacks.describe(stack, clip=True)}")
+            return io.NodeOutput(video, info)
         _check_limit(cost, credit_limit, f"{seconds:.1f} seconds")
         api_key = load_api_key()
 
@@ -358,11 +366,11 @@ class ShotMatchRenderClip(io.ComfyNode):
                 await client.run_to_file(key, path, make_payload, partial, CLIP_TIMEOUT)
                 partial.replace(result)
                 api.JOBS.forget(key)
-                _show(cls, _summary("Clip done", cost, client))
+                info = _show(cls, _summary("Clip done", cost, client))
         finally:
             source.unlink(missing_ok=True)
             partial.unlink(missing_ok=True)
-        return io.NodeOutput(InputImpl.VideoFromFile(str(result)))
+        return io.NodeOutput(InputImpl.VideoFromFile(str(result)), info)
 
 
 def _clip_cost(seconds: float, quality: str) -> int:

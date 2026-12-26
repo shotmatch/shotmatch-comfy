@@ -77,7 +77,7 @@ All nodes are in the `ShotMatch` menu.
 
 Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 26 December 2026. Current prices: https://shotmatch.io/pricing
 
-- **See the price first:** set `mode` to `show cost only` on Render or Render Clip. The price appears on the node and nothing is sent.
+- **See the price first:** set `mode` to `show cost only` on Render or Render Clip. Nothing is sent. The price shows on the node while it runs. To keep it on screen, connect the `info` output to a Preview as Text node.
 - **Each image of a batch is paid separately.** `credit_limit` stops a run before anything is sent if it would cost more.
 - **Same inputs, no second charge:** ComfyUI keeps the result while it is in its cache. After a restart, or once it has left the cache, the image is processed and paid again.
 - **A paid request is never repeated automatically.** Only status checks and downloads are retried.
@@ -108,7 +108,7 @@ In `example_workflows`, also listed in ComfyUI under Workflow > Browse Templates
 - `one_click_look_1_credit`: one node, one look.
 - `full_chain_2_credits`: eight settings nodes, one call.
 - `match_then_film_finish_2_credits`: match a reference, then add grain and halation.
-- `demo_film_finish`: generate an image with Krea 2, add look, print paper, grain and halation, then compare before and after (2 credits). It needs a recent ComfyUI and the Krea 2 Turbo model files.
+- `demo_film_finish`: generate an image with Krea 2, add look, print paper, grain and halation, then compare before and after (2 credits). It needs a recent ComfyUI, the Krea 2 Turbo model files, and Nodes 2.0 turned on for the before and after slider.
 
 ## Privacy
 

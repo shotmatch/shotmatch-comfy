@@ -1,6 +1,6 @@
 {
-  "last_node_id": 15,
-  "last_link_id": 16,
+  "last_node_id": 16,
+  "last_link_id": 17,
   "nodes": [
     {
       "id": 1,
@@ -321,7 +321,7 @@
           "type": "IMAGE",
           "links": [
             12,
-            15
+            16
           ]
         }
       ],
@@ -368,8 +368,8 @@
         0.7,
         ""
       ],
-      "color": "#432",
-      "bgcolor": "#653"
+      "color": "#3a3020",
+      "bgcolor": "#2a2620"
     },
     {
       "id": 10,
@@ -408,8 +408,8 @@
         "cinema_print",
         1.0
       ],
-      "color": "#432",
-      "bgcolor": "#653"
+      "color": "#3a3020",
+      "bgcolor": "#2a2620"
     },
     {
       "id": 11,
@@ -452,8 +452,8 @@
         0.8,
         0
       ],
-      "color": "#432",
-      "bgcolor": "#653"
+      "color": "#3a3020",
+      "bgcolor": "#2a2620"
     },
     {
       "id": 12,
@@ -493,8 +493,8 @@
         0.04,
         0.65
       ],
-      "color": "#432",
-      "bgcolor": "#653"
+      "color": "#3a3020",
+      "bgcolor": "#2a2620"
     },
     {
       "id": 13,
@@ -527,8 +527,15 @@
           "name": "image",
           "type": "IMAGE",
           "links": [
-            14,
-            16
+            15,
+            17
+          ]
+        },
+        {
+          "name": "info",
+          "type": "STRING",
+          "links": [
+            14
           ]
         }
       ],
@@ -539,30 +546,58 @@
         "render",
         8
       ],
-      "color": "#233",
-      "bgcolor": "#355"
+      "color": "#1f4038",
+      "bgcolor": "#1f2e2a"
     },
     {
       "id": 14,
-      "type": "SaveImage",
+      "type": "PreviewAny",
       "pos": [
-        1460,
+        1450,
         80
       ],
       "size": [
-        360,
+        370,
+        130
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 14
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "Price"
+    },
+    {
+      "id": 15,
+      "type": "SaveImage",
+      "pos": [
+        1450,
+        250
+      ],
+      "size": [
+        200,
         58
       ],
       "flags": {
         "collapsed": true
       },
-      "order": 13,
+      "order": 14,
       "mode": 0,
       "inputs": [
         {
           "name": "images",
           "type": "IMAGE",
-          "link": 14
+          "link": 15
         }
       ],
       "outputs": [],
@@ -575,29 +610,29 @@
       "title": "Save"
     },
     {
-      "id": 15,
+      "id": 16,
       "type": "ImageCompare",
       "pos": [
         1060,
-        258
+        300
       ],
       "size": [
-        800,
-        534
+        760,
+        512
       ],
       "flags": {},
-      "order": 14,
+      "order": 15,
       "mode": 0,
       "inputs": [
         {
           "name": "image_a",
           "type": "IMAGE",
-          "link": 15
+          "link": 16
         },
         {
           "name": "image_b",
           "type": "IMAGE",
-          "link": 16
+          "link": 17
         }
       ],
       "outputs": [],
@@ -716,14 +751,14 @@
     [
       14,
       13,
-      0,
+      1,
       14,
       0,
-      "IMAGE"
+      "STRING"
     ],
     [
       15,
-      8,
+      13,
       0,
       15,
       0,
@@ -731,9 +766,17 @@
     ],
     [
       16,
+      8,
+      0,
+      16,
+      0,
+      "IMAGE"
+    ],
+    [
+      17,
       13,
       0,
-      15,
+      16,
       1,
       "IMAGE"
     ]
@@ -746,9 +789,9 @@
         25,
         5,
         680,
-        805
+        825
       ],
-      "color": "#444",
+      "color": "#555",
       "font_size": 24,
       "flags": {}
     },
@@ -759,9 +802,9 @@
         705,
         5,
         340,
-        805
+        825
       ],
-      "color": "#A86",
+      "color": "#8A6D3B",
       "font_size": 24,
       "flags": {}
     },
@@ -771,10 +814,10 @@
       "bounding": [
         1045,
         5,
-        830,
-        805
+        790,
+        825
       ],
-      "color": "#3A7",
+      "color": "#2F6F5E",
       "font_size": 24,
       "flags": {}
     }
@@ -784,8 +827,8 @@
     "ds": {
       "scale": 1,
       "offset": [
-        10,
-        60
+        52,
+        100
       ]
     }
   },

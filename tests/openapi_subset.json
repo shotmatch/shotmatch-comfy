@@ -1,5 +1,5 @@
 {
- "source": "https://shotmatch.io/docs/openapi.json, read 2026-12-26 The paper step comes from the next API version, not public yet on 2026-12-26.",
+ "source": "https://shotmatch.io/docs/openapi.json, read 2026-12-26 (with the paper step)",
  "paths": {
   "/match": {
    "request": "MatchRequest",
@@ -36,7 +36,6 @@
  },
  "schemas": {
   "MatchRequest": {
-   "type": "object",
    "properties": {
     "method": {
      "enum": [
@@ -97,10 +96,10 @@
       }
      ]
     }
-   }
+   },
+   "type": "object"
   },
   "MatchParams": {
-   "type": "object",
    "properties": {
     "black_threshold": {
      "maximum": 0.3,
@@ -200,10 +199,10 @@
     "transfer_b": {
      "type": "boolean"
     }
-   }
+   },
+   "type": "object"
   },
   "FilmEffectsParams": {
-   "type": "object",
    "properties": {
     "bloom": {
      "anyOf": [
@@ -333,10 +332,10 @@
       }
      ]
     }
-   }
+   },
+   "type": "object"
   },
   "BloomParams": {
-   "type": "object",
    "properties": {
     "color_tint": {
      "anyOf": [
@@ -366,10 +365,10 @@
      "minimum": 0.0,
      "type": "number"
     }
-   }
+   },
+   "type": "object"
   },
   "ChromaticAberrationParams": {
-   "type": "object",
    "properties": {
     "blue_shift": {
      "maximum": 3.0,
@@ -389,10 +388,10 @@
      "minimum": -3.0,
      "type": "number"
     }
-   }
+   },
+   "type": "object"
   },
   "ClarityParams": {
-   "type": "object",
    "properties": {
     "enabled": {
      "type": "boolean"
@@ -407,10 +406,10 @@
      "minimum": 0.0,
      "type": "number"
     }
-   }
+   },
+   "type": "object"
   },
   "FilmCurvesParams": {
-   "type": "object",
    "properties": {
     "contrast": {
      "maximum": 2.0,
@@ -430,10 +429,10 @@
      "minimum": 0.0,
      "type": "number"
     }
-   }
+   },
+   "type": "object"
   },
   "FlickerParams": {
-   "type": "object",
    "properties": {
     "amount": {
      "anyOf": [
@@ -548,10 +547,10 @@
       }
      ]
     }
-   }
+   },
+   "type": "object"
   },
   "LensParams": {
-   "type": "object",
    "properties": {
     "coating": {
      "anyOf": [
@@ -772,10 +771,10 @@
       }
      ]
     }
-   }
+   },
+   "type": "object"
   },
   "NoiseParams": {
-   "type": "object",
    "properties": {
     "color_amount": {
      "maximum": 1.0,
@@ -866,10 +865,10 @@
      "minimum": 0.0,
      "type": "number"
     }
-   }
+   },
+   "type": "object"
   },
   "ScratchDustParams": {
-   "type": "object",
    "properties": {
     "blend": {
      "anyOf": [
@@ -1078,10 +1077,10 @@
       }
      ]
     }
-   }
+   },
+   "type": "object"
   },
   "SharpenParams": {
-   "type": "object",
    "properties": {
     "amount": {
      "maximum": 3.0,
@@ -1101,10 +1100,10 @@
      "minimum": 0.5,
      "type": "number"
     }
-   }
+   },
+   "type": "object"
   },
   "ToneMappingParams": {
-   "type": "object",
    "properties": {
     "enabled": {
      "type": "boolean"
@@ -1124,10 +1123,10 @@
      "minimum": 1.0,
      "type": "number"
     }
-   }
+   },
+   "type": "object"
   },
   "VignetteParams": {
-   "type": "object",
    "properties": {
     "enabled": {
      "type": "boolean"
@@ -1147,10 +1146,10 @@
      "minimum": 0.1,
      "type": "number"
     }
-   }
+   },
+   "type": "object"
   },
   "MultiReferenceRequest": {
-   "type": "object",
    "properties": {
     "blend_mode": {
      "enum": [
@@ -1256,10 +1255,10 @@
       }
      ]
     }
-   }
+   },
+   "type": "object"
   },
   "FilmEffectsApplyRequest": {
-   "type": "object",
    "properties": {
     "effects": {
      "anyOf": [
@@ -1307,10 +1306,10 @@
       }
      ]
     }
-   }
+   },
+   "type": "object"
   },
   "StackApplyRequest": {
-   "type": "object",
    "properties": {
     "image": {
      "anyOf": [
@@ -1357,10 +1356,10 @@
       }
      ]
     }
-   }
+   },
+   "type": "object"
   },
   "ActionStep": {
-   "type": "object",
    "properties": {
     "enabled": {
      "type": "boolean"
@@ -1396,10 +1395,10 @@
    "required": [
     "type",
     "params"
-   ]
+   ],
+   "type": "object"
   },
   "StackApplyVideoRequest": {
-   "type": "object",
    "properties": {
     "duration": {
      "minimum": 0.1,
@@ -1476,10 +1475,10 @@
    "required": [
     "video_key",
     "duration"
-   ]
+   ],
+   "type": "object"
   },
   "PresetApplyRequest": {
-   "type": "object",
    "properties": {
     "image": {
      "anyOf": [
@@ -1506,10 +1505,10 @@
      "minimum": 0.0,
      "type": "number"
     }
-   }
+   },
+   "type": "object"
   },
   "LookApplyRequest": {
-   "type": "object",
    "properties": {
     "color_intensity": {
      "maximum": 1.0,
@@ -1556,8 +1555,32 @@
      "maximum": 1.0,
      "minimum": 0.0,
      "type": "number"
+    },
+    "paper": {
+     "anyOf": [
+      {
+       "enum": [
+        "endura_premier",
+        "portra_endura",
+        "supra_endura",
+        "crystal_archive",
+        "vision_2383",
+        "vision_2393"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "paper_strength": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
     }
-   }
+   },
+   "type": "object"
   },
   "LutBeforeAfter": {
    "type": "object",
@@ -1584,7 +1607,6 @@
    ]
   },
   "PresignRequest": {
-   "type": "object",
    "properties": {
     "content_length": {
      "anyOf": [
@@ -1612,10 +1634,10 @@
      ],
      "type": "string"
     }
-   }
+   },
+   "type": "object"
   },
   "AdjustSettings": {
-   "type": "object",
    "properties": {
     "blacks": {
      "maximum": 100.0,
@@ -1715,7 +1737,8 @@
      "minimum": -100.0,
      "type": "number"
     }
-   }
+   },
+   "type": "object"
   }
  }
 }

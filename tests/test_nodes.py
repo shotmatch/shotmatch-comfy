@@ -79,14 +79,6 @@ def test_print_paper(run, mock):
     assert stack.image_request(chain("PrintPaper", strength=0.0))[2] == 0
 
 
-def test_print_paper_refused_by_the_api(run, mock):
-    refusal = {"error": "Validation error", "details": [{"msg": "Input should be 'preset' or 'adjust'"}]}
-    mock.submit_answers = [(400, refusal, {})]
-    with pytest.raises(ShotMatchError, match="400.*Nothing was processed.*Print Paper may not be available"):
-        run(Render, image=picture(), stack=chain("PrintPaper"), mode="render", credit_limit=2)
-    assert len(mock.submits) == 1 and mock.balance == 100
-
-
 def test_effects_alone_are_one_call_at_one_credit(run, mock):
     names = EFFECTS_1_CREDIT - {"Bloom"}
     run(Render, image=picture(), stack=chain(*sorted(names)), mode="render", credit_limit=1)
@@ -123,7 +115,12 @@ def test_cost_only_sends_nothing(run, mock, monkeypatch):
     image = picture(3)
     result = run(Render, image=image, stack=chain("Grain", "Adjust", "Lens"), mode="show cost only", credit_limit=1)
     assert result is image and mock.events == []
-    assert STATE.shown == ["6 credits for 3 image(s): Lens > Adjust > Grain"]
+    assert STATE.shown == ["6 credits for 3 image(s): Lens > Adjust > Grain"] == [STATE.result[1]]
+
+
+def test_info_output_after_a_paid_run(run, mock):
+    look(run, picture())
+    assert STATE.result[1] == "1 image(s) done: 1 credit, 99 left" == STATE.shown[-1]
 
 
 def test_look_ids(run, mock):
@@ -507,6 +504,7 @@ def test_menus_match_the_published_api():
     assert catalog.FILMS == values("NoiseParams", "film")
     assert catalog.FORMATS == values("NoiseParams", "gate")
     assert catalog.METHODS == values("MatchRequest", "method")
+    assert list(catalog.PAPERS.values()) == values("LookApplyRequest", "paper")
     assert catalog.ERAS == values("ScratchDustParams", "preset") == values("FlickerParams", "preset")
     assert set(catalog.BLENDS) < set(values("MultiReferenceRequest", "blend_mode"))
 

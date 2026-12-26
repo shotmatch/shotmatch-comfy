@@ -259,10 +259,7 @@ class Client:
         if status >= 500:
             raise _api_error(status, answer, retry_after, UNKNOWN)
         if status not in (200, 202):
-            after = "Nothing was processed."
-            if status in (400, 422) and any(step["type"] == "paper" for step in payload.get("steps", ())):
-                after += " Print Paper may not be available on the ShotMatch API yet: try without that node."
-            raise _api_error(status, answer, retry_after, after)
+            raise _api_error(status, answer, retry_after, "Nothing was processed.")
         self.paid_calls += 1
         return answer, raw
 

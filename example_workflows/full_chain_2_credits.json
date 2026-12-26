@@ -11,7 +11,7 @@
       ],
       "size": [
         320,
-        320
+        340
       ],
       "flags": {},
       "order": 0,
@@ -400,6 +400,11 @@
           "links": [
             10
           ]
+        },
+        {
+          "name": "info",
+          "type": "STRING",
+          "links": []
         }
       ],
       "properties": {

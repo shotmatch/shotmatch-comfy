@@ -25,7 +25,7 @@ class Interrupted(Exception):
     pass
 
 
-STATE = types.SimpleNamespace(cancel=False, progress=[], shown=[], folder=None)
+STATE = types.SimpleNamespace(cancel=False, progress=[], shown=[], folder=None, result=())
 
 
 def _install_comfy_stub():
@@ -385,7 +385,8 @@ def run(mock, monkeypatch):
             port = site._server.sockets[0].getsockname()[1]
             monkeypatch.setattr(client, "BASE_URL", f"http://127.0.0.1:{port}/api/v1")
             try:
-                return (await node.execute(**inputs)).result[0]
+                STATE.result = (await node.execute(**inputs)).result
+                return STATE.result[0]
             finally:
                 await running.cleanup()
 
