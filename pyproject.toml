@@ -1,7 +1,7 @@
 [project]
 name = "shotmatch"
 description = "Film finish for AI images and clips: looks, emulsion film grain, halation, vintage lenses, dust, VHS and colour match, through the ShotMatch API."
-version = "1.0.0"
+version = "1.1.0"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = [] # torch, numpy, Pillow and aiohttp come with ComfyUI
