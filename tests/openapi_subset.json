@@ -5,6 +5,10 @@
    "request": "MatchRequest",
    "credits": 1
   },
+  "/match/multi": {
+   "request": "MultiReferenceRequest",
+   "credits": 1
+  },
   "/film-effects/apply": {
    "request": "FilmEffectsApplyRequest",
    "credits": 1
@@ -13,9 +17,21 @@
    "request": "StackApplyRequest",
    "credits": 2
   },
+  "/stacks/apply-video": {
+   "request": "StackApplyVideoRequest",
+   "credits": 1
+  },
   "/presets/{preset_name}/apply": {
    "request": "PresetApplyRequest",
    "credits": 1
+  },
+  "/looks/{look_name}/apply": {
+   "request": "LookApplyRequest",
+   "credits": 1
+  },
+  "/lut/export/before-after": {
+   "request": "LutBeforeAfter",
+   "credits": 2
   }
  },
  "schemas": {
@@ -1133,6 +1149,115 @@
     }
    }
   },
+  "MultiReferenceRequest": {
+   "type": "object",
+   "properties": {
+    "blend_mode": {
+     "enum": [
+      "uniform",
+      "weighted",
+      "gradient",
+      "horizontal",
+      "vertical",
+      "diagonal",
+      "radial"
+     ],
+     "type": "string"
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "method": {
+     "enum": [
+      "natural",
+      "direct",
+      "smooth",
+      "balanced"
+     ],
+     "type": "string"
+    },
+    "params": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/MatchParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reference_keys": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 4,
+       "minItems": 2,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "references": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 4,
+       "minItems": 2,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "target": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "target_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "transition_width": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "weights": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
   "FilmEffectsApplyRequest": {
    "type": "object",
    "properties": {
@@ -1272,6 +1397,86 @@
     "params"
    ]
   },
+  "StackApplyVideoRequest": {
+   "type": "object",
+   "properties": {
+    "duration": {
+     "minimum": 0.1,
+     "type": "number"
+    },
+    "force_downscale_to_1080p": {
+     "type": "boolean"
+    },
+    "grain_seed": {
+     "anyOf": [
+      {
+       "maximum": 4294967295,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "quality": {
+     "enum": [
+      "perfect",
+      "pro",
+      "test",
+      "prores"
+     ],
+     "type": "string"
+    },
+    "stack_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "steps": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/components/schemas/ActionStep"
+       },
+       "maxItems": 20,
+       "minItems": 1,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "target_long_edge": {
+     "maximum": 7680,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "video_key": {
+     "type": "string"
+    },
+    "webhook_url": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "video_key",
+    "duration"
+   ]
+  },
   "PresetApplyRequest": {
    "type": "object",
    "properties": {
@@ -1302,6 +1507,81 @@
     }
    }
   },
+  "LookApplyRequest": {
+   "type": "object",
+   "properties": {
+    "color_intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "effects_intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "effects_overrides": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "image": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "image_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    }
+   }
+  },
+  "LutBeforeAfter": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "string"
+    },
+    "after_key": {
+     "type": "string"
+    },
+    "before": {
+     "type": "string"
+    },
+    "before_key": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "before_key",
+    "after_key"
+   ]
+  },
   "PresignRequest": {
    "type": "object",
    "properties": {
@@ -1330,6 +1610,109 @@
       "avatars"
      ],
      "type": "string"
+    }
+   }
+  },
+  "AdjustSettings": {
+   "type": "object",
+   "properties": {
+    "blacks": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
+    },
+    "clarity": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
+    },
+    "contrast": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
+    },
+    "curve": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "dehaze": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
+    },
+    "effects": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "exposure": {
+     "maximum": 5.0,
+     "minimum": -5.0,
+     "type": "number"
+    },
+    "highlights": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
+    },
+    "saturation": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
+    },
+    "selcolor": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "shadows": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
+    },
+    "temperature": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
+    },
+    "texture": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
+    },
+    "tint": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
+    },
+    "vibrance": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
+    },
+    "whites": {
+     "maximum": 100.0,
+     "minimum": -100.0,
+     "type": "number"
     }
    }
   }

@@ -1,9 +1,9 @@
 """Choices shown in the menus.
 
-Colour presets have a public list (GET /presets, no key). It is refreshed at most once a
-day, and only when a node runs: loading ComfyUI never contacts ShotMatch.
-Lenses, film types and film formats have no list endpoint; they are the values published in
-https://shotmatch.io/docs/openapi.json.
+Colour presets and looks have public lists (GET /presets and /looks, no key). They are
+refreshed at most once a day, and only when a node runs: loading ComfyUI never contacts ShotMatch.
+Lenses, film types, film formats, eras and tapes have no list endpoint; they are the values published in
+https://shotmatch.io/docs/openapi.json and https://shotmatch.io/api/v1/styles.
 """
 
 import asyncio
@@ -18,8 +18,6 @@ import aiohttp
 from .errors import ShotMatchError
 from .key import settings_dir
 
-NONE = "none"
-
 LENSES = [
     "vintage_prime", "mist_filter", "zoom_70s", "anamorphic", "camcorder_90s", "soviet_swirl",
     "studio_classic", "pastel_glow", "gold_flare", "yellowed_glass", "petzval_portrait", "eastern_scope",
@@ -32,12 +30,15 @@ FORMATS = [
     "super_8", "standard_16", "super_16", "academy_35", "super_35", "35mm_8perf", "65mm_5perf", "65mm_15perf",
 ]
 METHODS = ["natural", "direct", "smooth", "balanced"]
+BLENDS = ["uniform", "horizontal", "vertical", "diagonal", "radial"]
+ERAS = ["silent_1920s", "home_movie_8mm", "print_70s", "film_16mm"]
+TAPES = ["vhs_clean", "vhs_standard", "vhs_worn", "minidv_clean", "minidv_standard", "minidv_lowlight"]
 
 # The menu shows only presets with a neutral name. Whole categories, or single names where a
 # category also holds film titles or brands. Any other preset works through other_preset_id.
-NEUTRAL_CATEGORIES = ("Mood", "Era", "Genre")
+NEUTRAL_CATEGORIES = ("Mood", "Era", "Genre", "Film Format")
 NEUTRAL_NAMES = ("teal_orange", "moonlight", "spaghetti_western")
-NOT_NEUTRAL = ("era_instagram",)
+NOT_NEUTRAL = ("era_instagram", "cinestill_800t")
 
 FALLBACK_PRESETS = [
     "teal_orange", "moonlight", "spaghetti_western",
@@ -47,10 +48,12 @@ FALLBACK_PRESETS = [
     "genre_horror", "genre_romance", "genre_scifi", "genre_documentary", "genre_music_video",
 ]
 
+FALLBACK_LOOKS = FALLBACK_PRESETS + ["super_8", "16mm", "35mm", "65mm", "vintage_35mm"]
+
 PRESET_ID = re.compile(r"[a-z0-9][a-z0-9_]{0,63}")
 MAX_AGE = 24 * 3600
 
-_presets: list[str] | None = None
+_lists: dict[str, list[str]] | None = None
 _last_attempt = 0.0
 
 
@@ -61,39 +64,46 @@ def _cache_file():
 def _clean(names) -> list[str]:
     if not isinstance(names, list):
         return []
-    good = [n for n in names if isinstance(n, str) and PRESET_ID.fullmatch(n) and n != NONE]
+    good = [n for n in names if isinstance(n, str) and PRESET_ID.fullmatch(n)]
     return list(dict.fromkeys(good))[:300]
 
 
-def neutral_presets(answer) -> list[str]:
-    """Neutral preset names from a GET /presets answer."""
-    names = []
-    for category, items in answer["presets"].items():
-        for item in items:
-            name = item["name"]
-            if name in NOT_NEUTRAL:
-                continue
-            if category in NEUTRAL_CATEGORIES or name in NEUTRAL_NAMES:
-                names.append(name)
-    return _clean(names)
+def _neutral(items: list[tuple[str, str]]) -> list[str]:
+    """Neutral names among (category, name) pairs."""
+    return _clean([
+        name for category, name in items
+        if name not in NOT_NEUTRAL and (category in NEUTRAL_CATEGORIES or name in NEUTRAL_NAMES)
+    ])
+
+
+def _load() -> dict[str, list[str]]:
+    global _lists
+    if _lists is None:
+        try:
+            cached = json.loads(_cache_file().read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            cached = {}
+        if not isinstance(cached, dict):
+            cached = {}
+        # Keep the built-in names too, so that a saved workflow stays valid.
+        _lists = {
+            "presets": list(dict.fromkeys(FALLBACK_PRESETS + _clean(cached.get("presets")))),
+            "looks": list(dict.fromkeys(FALLBACK_LOOKS + _clean(cached.get("looks")))),
+        }
+    return _lists
 
 
 def color_presets() -> list[str]:
-    global _presets
-    if _presets is None:
-        cached = []
-        try:
-            cached = _clean(json.loads(_cache_file().read_text(encoding="utf-8")).get("presets"))
-        except (OSError, ValueError, AttributeError):
-            pass
-        # Keep the built-in names too, so that a saved workflow stays valid.
-        _presets = list(dict.fromkeys(FALLBACK_PRESETS + cached))
-    return _presets
+    return _load()["presets"]
+
+
+def looks() -> list[str]:
+    return _load()["looks"]
 
 
 async def refresh(client) -> None:
-    """Update the preset list if it is older than a day. A failure is never an error."""
-    global _presets, _last_attempt
+    """Update the lists if they are older than a day. A failure is never an error."""
+    global _lists, _last_attempt
     now = time.time()
     try:
         age = now - _cache_file().stat().st_mtime
@@ -103,16 +113,19 @@ async def refresh(client) -> None:
         return
     _last_attempt = now
     try:
-        names = neutral_presets(await asyncio.wait_for(client.public_get("/presets"), 10))
-        if not names:
-            return
+        presets = await asyncio.wait_for(client.public_get("/presets"), 10)
+        looks = await asyncio.wait_for(client.public_get("/looks"), 10)
+        lists = {
+            "presets": _neutral([(c, item["name"]) for c, items in presets["presets"].items() for item in items]),
+            "looks": _neutral([(item["category"], item["name"]) for item in looks["looks"]]),
+        }
         _cache_file().parent.mkdir(parents=True, exist_ok=True)
         temporary = _cache_file().with_suffix(".tmp")
-        temporary.write_text(json.dumps({"presets": names}), encoding="utf-8")
+        temporary.write_text(json.dumps(lists), encoding="utf-8")
         os.replace(temporary, _cache_file())
-        _presets = None
+        _lists = None
     except (
         ShotMatchError, aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, LookupError, TypeError,
         AttributeError,
-    ) as error:  # the built-in list still works
-        logging.debug("[ShotMatch] preset list not refreshed: %s", type(error).__name__)
+    ) as error:  # the built-in lists still work
+        logging.debug("[ShotMatch] lists not refreshed: %s", type(error).__name__)

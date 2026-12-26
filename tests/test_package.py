@@ -10,6 +10,14 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
+SOCKETS = ("IMAGE", "VIDEO", "SHOTMATCH_STACK")
+# Permanent once published: saved workflows refer to them.
+NODE_IDS = [
+    "ShotMatchAdjust", "ShotMatchLook", "ShotMatchGrain", "ShotMatchHalation", "ShotMatchBloom", "ShotMatchLens",
+    "ShotMatchVignette", "ShotMatchChromaticAberration", "ShotMatchScratchesDust", "ShotMatchVHS",
+    "ShotMatchFlicker", "ShotMatchRender", "ShotMatchOneClickLook", "ShotMatchRenderClip", "ShotMatchColorMatch",
+    "ShotMatchExportLUT",
+]
 
 
 def load_like_comfyui():
@@ -29,7 +37,12 @@ def load_like_comfyui():
 
 
 def test_loads_by_path():
-    assert list(load_like_comfyui()) == ["ShotMatchFilmLook", "ShotMatchColorMatch"]
+    schemas = load_like_comfyui()
+    assert list(schemas) == NODE_IDS
+    assert all(s.category.startswith("ShotMatch/") and s.description for s in schemas.values())
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for schema in schemas.values():
+        assert schema.display_name.removeprefix("ShotMatch ").split(" (")[0] in readme
 
 
 def test_old_comfyui_gets_a_clear_message(monkeypatch):
@@ -50,9 +63,9 @@ def test_example_workflow(file):
     assert ours
     for node in ours:
         inputs = schemas[node["type"]].inputs
-        sockets = [i.id for i in inputs if i.kind == "IMAGE"]
+        sockets = [i.id for i in inputs if i.kind in SOCKETS]
         assert [i["name"] for i in node["inputs"]] == sockets
-        widgets = [i for i in inputs if i.kind != "IMAGE"]
+        widgets = [i for i in inputs if i.kind not in SOCKETS]
         assert len(widgets) == len(node["widgets_values"])
         for widget, value in zip(widgets, node["widgets_values"]):
             options = widget.options

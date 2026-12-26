@@ -1,17 +1,17 @@
 {
-  "last_node_id": 5,
-  "last_link_id": 4,
+  "last_node_id": 7,
+  "last_link_id": 6,
   "nodes": [
     {
       "id": 1,
       "type": "LoadImage",
       "pos": [
         60,
-        100
+        60
       ],
       "size": [
         320,
-        300
+        320
       ],
       "flags": {},
       "order": 0,
@@ -49,7 +49,7 @@
       ],
       "size": [
         320,
-        300
+        320
       ],
       "flags": {},
       "order": 1,
@@ -83,11 +83,11 @@
       "type": "ShotMatchColorMatch",
       "pos": [
         440,
-        100
+        60
       ],
       "size": [
         360,
-        200
+        260
       ],
       "flags": {},
       "order": 2,
@@ -102,45 +102,21 @@
           "name": "reference",
           "type": "IMAGE",
           "link": 2
-        }
-      ],
-      "outputs": [
+        },
         {
-          "name": "image",
+          "name": "reference_2",
           "type": "IMAGE",
-          "links": [
-            3
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "ShotMatchColorMatch"
-      },
-      "widgets_values": [
-        "natural",
-        0.8,
-        8
-      ]
-    },
-    {
-      "id": 4,
-      "type": "ShotMatchFilmLook",
-      "pos": [
-        860,
-        100
-      ],
-      "size": [
-        360,
-        440
-      ],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "inputs": [
+          "link": null
+        },
         {
-          "name": "image",
+          "name": "reference_3",
           "type": "IMAGE",
-          "link": 3
+          "link": null
+        },
+        {
+          "name": "reference_4",
+          "type": "IMAGE",
+          "link": null
         }
       ],
       "outputs": [
@@ -153,44 +129,158 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "ShotMatchFilmLook"
+        "Node name for S&R": "ShotMatchColorMatch"
       },
       "widgets_values": [
-        "none",
-        0.8,
-        "emulsion",
+        "natural",
+        0.7,
+        "uniform",
+        8
+      ]
+    },
+    {
+      "id": 4,
+      "type": "ShotMatchGrain",
+      "pos": [
+        440,
+        400
+      ],
+      "size": [
+        320,
+        240
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "stack",
+          "type": "SHOTMATCH_STACK",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stack",
+          "type": "SHOTMATCH_STACK",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ShotMatchGrain"
+      },
+      "widgets_values": [
         "tungsten_500",
         "super_35",
-        0.15,
+        0.24,
         0,
-        0,
-        "halation",
-        0.3,
-        "none",
-        1.0,
-        8,
-        ""
+        0.8,
+        0
       ]
     },
     {
       "id": 5,
-      "type": "SaveImage",
+      "type": "ShotMatchHalation",
       "pos": [
-        1280,
-        100
+        800,
+        400
       ],
       "size": [
         320,
-        300
+        160
       ],
       "flags": {},
       "order": 4,
       "mode": 0,
       "inputs": [
         {
-          "name": "images",
+          "name": "stack",
+          "type": "SHOTMATCH_STACK",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stack",
+          "type": "SHOTMATCH_STACK",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ShotMatchHalation"
+      },
+      "widgets_values": [
+        0.25,
+        0.04,
+        0.65
+      ]
+    },
+    {
+      "id": 6,
+      "type": "ShotMatchRender",
+      "pos": [
+        1180,
+        60
+      ],
+      "size": [
+        360,
+        160
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
           "type": "IMAGE",
           "link": 4
+        },
+        {
+          "name": "stack",
+          "type": "SHOTMATCH_STACK",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ShotMatchRender"
+      },
+      "widgets_values": [
+        "render",
+        8
+      ]
+    },
+    {
+      "id": 7,
+      "type": "SaveImage",
+      "pos": [
+        1600,
+        60
+      ],
+      "size": [
+        400,
+        440
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 6
         }
       ],
       "outputs": [],
@@ -221,17 +311,33 @@
     ],
     [
       3,
+      4,
+      0,
+      5,
+      0,
+      "SHOTMATCH_STACK"
+    ],
+    [
+      4,
       3,
       0,
-      4,
+      6,
       0,
       "IMAGE"
     ],
     [
-      4,
-      4,
-      0,
       5,
+      5,
+      0,
+      6,
+      1,
+      "SHOTMATCH_STACK"
+    ],
+    [
+      6,
+      6,
+      0,
+      7,
       0,
       "IMAGE"
     ]

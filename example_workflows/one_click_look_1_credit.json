@@ -11,7 +11,7 @@
       ],
       "size": [
         320,
-        300
+        320
       ],
       "flags": {},
       "order": 0,
@@ -41,14 +41,14 @@
     },
     {
       "id": 2,
-      "type": "ShotMatchFilmLook",
+      "type": "ShotMatchOneClickLook",
       "pos": [
         440,
         100
       ],
       "size": [
         360,
-        440
+        200
       ],
       "flags": {},
       "order": 1,
@@ -70,23 +70,13 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "ShotMatchFilmLook"
+        "Node name for S&R": "ShotMatchOneClickLook"
       },
       "widgets_values": [
-        "none",
+        "35mm",
         0.8,
-        "emulsion",
-        "tungsten_500",
-        "super_35",
-        0.15,
-        0,
-        0,
-        "halation",
-        0.3,
-        "none",
-        1.0,
-        8,
-        ""
+        0.8,
+        8
       ]
     },
     {
@@ -97,8 +87,8 @@
         100
       ],
       "size": [
-        320,
-        300
+        400,
+        440
       ],
       "flags": {},
       "order": 2,

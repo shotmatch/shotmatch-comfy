@@ -1,8 +1,8 @@
 # ShotMatch nodes for ComfyUI
 
-Give your generated images a film finish: colour presets, film grain, halation, bloom, vintage lenses, and colour match to a reference image.
+Give your generated images and clips a film finish: looks, film grain, halation, vintage lenses, dust, VHS, and colour match to a reference image.
 
-The nodes send your image to the [ShotMatch](https://shotmatch.io) API and return the processed image. Nothing runs on your GPU. The processing is image maths, not a generative model: the content of your picture is not redrawn.
+The nodes send your picture to the [ShotMatch](https://shotmatch.io) API and return the processed picture. Nothing runs on your GPU. The processing is image maths, not a generative model: the content of your picture is not redrawn.
 
 **You need a ShotMatch account and API key, and each image uses credits.**
 
@@ -24,56 +24,88 @@ If both exist, the environment variable is used. There is no key field on the no
 
 Anyone who can run workflows on your ComfyUI can spend your credits. Keep this in mind before opening it to a network.
 
+## How it works
+
+1. Add the settings you want, such as Grain and Halation, and chain them by their `stack` connection. They are free and send nothing.
+2. Connect the last one to **ShotMatch Render**. The whole chain is sent in **one call**, so ten settings cost the same as two, and the picture is processed once.
+
+The order of the nodes does not matter: ShotMatch always works in the order lens, adjust, look, bloom, halation, chromatic aberration, vignette, scratches and dust, grain, tape. If the same node is in the chain twice, the last one is used.
+
+In a hurry? **One-Click Look** gives a complete look in a single node.
+
 ## Nodes and costs
 
-Both nodes are in the `image/ShotMatch` menu.
+All nodes are in the `ShotMatch` menu.
 
-| Node | What it does | Cost per image |
+| Node | What it does | Credits |
 |---|---|---|
-| ShotMatch Film Look | A colour preset, or any mix of grain, glow and lens | 1 credit |
-| ShotMatch Film Look | A colour preset **and** grain, glow or lens | 2 credits |
-| ShotMatch Color Match | Gives an image the colours of a reference | 1 credit |
+| **Settings** | | |
+| Adjust | Exposure, contrast, tone, colour | free |
+| Look / Film Stock | Colour look or film stock emulation | free |
+| Grain | Emulsion grain by film type and format | free |
+| Halation | Red-orange halo around bright areas | free |
+| Bloom | Neutral glow around bright areas | free |
+| Lens | 12 vintage lenses and filters | free |
+| Vignette | Darker edges | free |
+| Chromatic Aberration | Colour fringes | free |
+| Scratches & Dust | Dust, hairs and scratches by era | free |
+| VHS / MiniDV | Tape and camcorder look | free |
+| Flicker | Old projector flicker, for clips only | free |
+| **Render** | | |
+| Render | Applies the chain to images | 1 or 2 per image, see below |
+| One-Click Look | Colour, grain, glow and vignette, ready-made | 1 per image |
+| Render Clip (experimental) | Applies the chain to a clip | 1 per second, 2 in `perfect` quality, paid plan |
+| **Color** | | |
+| Color Match | Colours of 1 to 4 reference images | 1 per image |
+| Export LUT | Saves a colour change as a .cube file | 2 per file, paid plan |
+
+**Render costs per image**
+
+| Chain | Credits |
+|---|---|
+| Look alone | 1 |
+| Any mix of Grain, Lens, Vignette, Chromatic Aberration, Scratches & Dust, and either Halation or Bloom | 1 |
+| Anything else: Adjust, VHS / MiniDV, Halation with Bloom, or a Look with other settings | 2 |
+| Nothing, or everything at zero | free |
 
 Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 26 December 2026. Current prices: https://shotmatch.io/pricing
 
-- **Each image of a batch is paid separately.** `credit_limit` (8 by default) stops a run before anything is sent if it would cost more.
+- **See the price first:** set `mode` to `show cost only` on Render or Render Clip. The price appears on the node and nothing is sent.
+- **Each image of a batch is paid separately.** `credit_limit` stops a run before anything is sent if it would cost more.
 - **Same inputs, no second charge:** ComfyUI keeps the result while it is in its cache. After a restart, or once it has left the cache, the image is processed and paid again.
 - **A paid request is never repeated automatically.** Only status checks and downloads are retried.
-- **Cancel** stops waiting, but a job already started still uses its credit. Run the same inputs again without restarting ComfyUI and the node collects that job instead of paying twice. This works as long as ShotMatch still has the job.
+- **Cancel** stops waiting, but a job already started still uses its credits. Run the same inputs again without restarting ComfyUI and the node collects that job instead of paying twice. This works as long as ShotMatch still has the job.
 
-### ShotMatch Film Look
+### Notes on some nodes
 
-- `color_preset`, `preset_intensity`: the colour look. The menu lists presets with neutral names. For any other preset, type its id in `other_preset_id`.
-- `grain`: Emulsion grain, modelled by `film` type and `film_format`. Smaller formats show larger grain. `push` makes it stronger.
-- `grain_seed`: the grain pattern. In a batch, each image gets the next number.
-- `glow`: `halation` (red-orange halo) or `bloom` (neutral glow). One at a time.
-- `lens`: 12 vintage lenses and filters. Some bend the picture a little, so a mask made before may no longer fit exactly.
-
-### ShotMatch Color Match
-
-- `reference`: one image for the whole batch, or one per image.
-- `method`: `natural`, `direct`, `smooth` or `balanced`.
+- **Look / Film Stock:** the menu lists looks with neutral names. For any other preset, film stocks included, type its id in `other_preset_id`. The [public list](https://shotmatch.io/api/v1/presets) gives every id.
+- **Grain:** smaller formats show larger grain. In a batch, each image gets the next `grain_seed`.
+- **Lens:** some lenses bend the picture a little, so a mask made before may no longer fit exactly.
+- **Scratches & Dust:** `era` sets everything. Move `dust`, `hairs` or `scratches` above -1 to choose your own value.
+- **Export LUT:** compare an image before and after a colour change (Adjust, Look or Color Match). A LUT cannot hold grain, glow or lens effects.
+- **Render Clip:** up to 90 seconds and 1 GB. Every started second is counted in the estimate; ShotMatch charges from the duration it measures. A render can take many minutes. An MP4 is sent as it is, and other sources are first encoded by ComfyUI. Plans below Business return at most 1920 pixels on the long side.
 
 ## Good to know
 
-- **8 bits:** images are sent as 8-bit PNG files, so the result has 256 levels per channel, even though ComfyUI works in floating point. Values outside 0 to 1 are clipped. Make these nodes the last step.
-- **Limit:** 25 MB per file. A PNG above that is sent as a JPEG (quality 97), with a note in the console.
+- **8 bits:** images are sent as 8-bit PNG files, so the result has 256 levels per channel, even though ComfyUI works in floating point. Values outside 0 to 1 are clipped. Use as few paid nodes in a row as you can, and put them last.
+- **Limit:** 25 MB per image. A PNG above that is sent as a JPEG (quality 97), with a note in the console.
 - **Size and transparency:** the output has the size of the input. An alpha channel stays on your computer and is put back. Masks are not sent.
-- **No video.** Sending frames one by one would cost one credit per frame, and grain would not follow from frame to frame as it does in a real clip render. Use the website or the API for clips.
+- **Clips:** use Render Clip, not a batch of frames in Render. Frames are paid one by one, and their grain does not move as it does in a clip.
 - Large batches are slowed down to respect the limit of 30 paid requests per minute.
 
 ## Examples
 
 In `example_workflows`, also listed in ComfyUI under Workflow > Browse Templates:
 
-- `film_look_1_credit`: grain and halation on one image.
-- `color_match_then_film_look_2_credits`: match a reference, then add the film finish.
+- `one_click_look_1_credit`: one node, one look.
+- `full_chain_2_credits`: eight settings nodes, one call.
+- `match_then_film_finish_2_credits`: match a reference, then add grain and halation.
 
 ## Privacy
 
-- Your images, and the reference image, are uploaded to ShotMatch servers to be processed. Nothing else from your workflow is sent.
+- Your images, reference images and clips are uploaded to ShotMatch servers to be processed, with the settings of these nodes. Pictures are sent without metadata. In clips, the fields where ComfyUI stores the workflow are emptied first; other metadata of the file stays.
 - Uploads are not used to train AI models. See https://shotmatch.io/privacy for storage and deletion.
-- No telemetry. Loading ComfyUI contacts nothing. When a node runs, it also refreshes the public preset list, at most once a day. That list is kept in the `.shotmatch` folder.
+- No telemetry. Loading ComfyUI contacts nothing. When a node runs, it also refreshes the public lists of presets and looks, at most once a day. They are kept in the `.shotmatch` folder.
 
 ## Help
 

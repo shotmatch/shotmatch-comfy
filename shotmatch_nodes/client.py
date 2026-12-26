@@ -15,6 +15,7 @@ import threading
 import time
 from collections import OrderedDict
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Callable
 from urllib.parse import quote, urlsplit
 
@@ -24,14 +25,22 @@ from . import __version__
 from .errors import ShotMatchError
 from .key import KEY_PAGE
 
+UNKNOWN = (
+    "The job may have been accepted and charged, so it was not sent again. "
+    "Check your credits on https://shotmatch.io/account before running it again."
+)
 BASE_URL = "https://shotmatch.io/api/v1"
 PRICING_PAGE = "https://shotmatch.io/pricing"
 
 REQUEST_GAP = 1.1  # seconds between API calls: the limit is 60 per minute
 SUBMIT_GAP = 2.1  # seconds between paid calls: the limit is 30 per minute
-POLL_EVERY = 2.0
+POLL_EVERY = 2.0  # raised for long jobs
+MAX_POLL_EVERY = 10.0
 JOB_TIMEOUT = 600.0
 MAX_RESULT = 250 * 1000 * 1000
+MAX_CLIP_RESULT = 4000 * 1000 * 1000
+# No total limit: a clip can take long on a slow connection. A silent connection still ends.
+TRANSFER_TIMEOUT = aiohttp.ClientTimeout(total=None, sock_connect=20, sock_read=120)
 LINK_SCHEMES = ("https",)
 
 
@@ -62,7 +71,7 @@ class JobMemory:
         for old in self._jobs.values():
             if kept <= self._max_bytes:
                 break
-            if old.result and old is not job:
+            if old.result and old is not job and (old.task_id or old.result_url):
                 kept -= len(old.result)
                 old.result = None  # can be downloaded again
 
@@ -103,6 +112,14 @@ def job_key(api_key: str, path: str, payload: dict, files: list[bytes]) -> str:
     for part in (api_key.encode(), path.encode(), json.dumps(payload, sort_keys=True).encode(), *files):
         digest.update(hashlib.sha256(part).digest())
     return digest.hexdigest()
+
+
+def file_digest(path: Path) -> bytes:
+    digest = hashlib.sha256()
+    with open(path, "rb") as file:
+        while block := file.read(1 << 20):
+            digest.update(block)
+    return digest.digest()
 
 
 class Client:
@@ -152,6 +169,9 @@ class Client:
 
     async def _call(self, method: str, path: str, body: dict | None = None, with_key: bool = True):
         """One API call. Returns (status, parsed JSON or {}, retry-after seconds or None)."""
+        return (await self._call_raw(method, path, body, with_key))[:3]
+
+    async def _call_raw(self, method: str, path: str, body: dict | None = None, with_key: bool = True):
         headers = {"X-API-Key": self._key} if with_key else {}
         async with self._session.request(
             method, BASE_URL + path, json=body, headers=headers, allow_redirects=False
@@ -169,7 +189,7 @@ class Client:
                 retry_after = None
             if type(answer.get("credits_remaining")) is int:
                 self.credits_remaining = answer["credits_remaining"]
-            return response.status, answer, retry_after
+            return response.status, answer, retry_after, raw
 
     async def public_get(self, path: str) -> dict:
         """A free, public list. No key is sent."""
@@ -182,70 +202,84 @@ class Client:
     async def upload(self, data: bytes, content_type: str) -> str:
         """Upload a picture (free) and return its storage key."""
         name = "image.png" if content_type == "image/png" else "image.jpg"
+        return await self._upload(data, content_type, name, "images")
+
+    async def upload_clip(self, path: Path) -> str:
+        """Upload an MP4 from disk (free) and return its storage key."""
+        return await self._upload(path, "video/mp4", "clip.mp4", "videos")
+
+    async def _upload(self, data: bytes | Path, content_type: str, name: str, folder: str) -> str:
+        no_charge = "Nothing was processed or charged for it."
         await self._sleep(_pace.reserve(submit=False))
         try:
             status, answer, retry_after = await self._cancellable(
                 self._call(
                     "POST", "/storage/presign",
-                    {"filename": name, "content_type": content_type, "folder": "images"},
+                    {"filename": name, "content_type": content_type, "folder": folder},
                 )
             )
             if status != 200:
-                raise _api_error(status, answer, retry_after, "This image was not processed or charged.")
+                raise _api_error(status, answer, retry_after, no_charge)
             key, url = answer.get("key"), answer.get("upload_url")
             if not isinstance(key, str) or not _is_web_link(url):
-                raise ShotMatchError("ShotMatch gave no upload address. This image was not processed or charged.")
+                raise ShotMatchError(f"ShotMatch gave no upload address. {no_charge}")
             status = await self._cancellable(self._put(url, data, content_type))
         except (aiohttp.ClientError, asyncio.TimeoutError):
             raise ShotMatchError(
-                "The image could not be uploaded to ShotMatch (network problem or timeout). "
-                "It was not processed or charged. Check your connection and run again."
+                f"The upload to ShotMatch failed (network problem or timeout). {no_charge} "
+                "Check your connection and run again."
             ) from None
         if status not in (200, 201, 204):
             raise ShotMatchError(
-                f"The image upload was refused (HTTP {status}). This image was not processed or charged."
+                f"The upload was refused (HTTP {status}). {no_charge}"
             )
         return key
 
-    async def _put(self, url: str, data: bytes, content_type: str) -> int:
+    async def _put(self, url: str, data: bytes | Path, content_type: str) -> int:
+        if isinstance(data, Path):
+            with open(data, "rb") as file:
+                return await self._put(url, file, content_type)
         async with self._session.put(
-            url, data=data, headers={"Content-Type": content_type}, allow_redirects=False
+            url, data=data, headers={"Content-Type": content_type}, allow_redirects=False,
+            timeout=TRANSFER_TIMEOUT,
         ) as response:
             return response.status
 
-    async def _submit(self, path: str, payload: dict) -> Job:
+    async def _pay(self, path: str, payload: dict) -> tuple[dict, bytes]:
         """The paid call. Sent once: no retry, and Cancel waits until the answer is known."""
         await self._sleep(_pace.reserve(submit=True))
-        unknown = (
-            "The job may have been accepted and charged, so it was not sent again. "
-            "Check your credits on https://shotmatch.io/account before running it again."
-        )
         try:
-            status, answer, retry_after = await self._call("POST", path, payload)
+            status, answer, retry_after, raw = await self._call_raw("POST", path, payload)
         except aiohttp.ClientConnectorError:
             raise ShotMatchError(
                 "ShotMatch cannot be reached. The job was not sent. Check your connection."
             ) from None
         except (aiohttp.ClientError, asyncio.TimeoutError):
-            raise ShotMatchError(f"The connection was lost while the job was being sent. {unknown}") from None
+            raise ShotMatchError(f"The connection was lost while the job was being sent. {UNKNOWN}") from None
         if status >= 500:
-            raise _api_error(status, answer, retry_after, unknown)
+            raise _api_error(status, answer, retry_after, UNKNOWN)
         if status not in (200, 202):
-            raise _api_error(status, answer, retry_after, "This image was not processed.")
+            raise _api_error(status, answer, retry_after, "Nothing was processed.")
+        self.paid_calls += 1
+        return answer, raw
+
+    async def _submit(self, path: str, payload: dict) -> Job:
+        answer, _ = await self._pay(path, payload)
         task_id, url = answer.get("task_id"), answer.get("result_url")
         if not (isinstance(task_id, str) and task_id) and not _is_web_link(url):
-            raise ShotMatchError(f"ShotMatch answered without a job number. {unknown}")
-        self.paid_calls += 1
+            raise ShotMatchError(f"ShotMatch answered without a job number. {UNKNOWN}")
         if isinstance(task_id, str) and task_id:
             return Job(task_id=task_id)
         return Job(result_url=url)
 
-    async def _wait(self, task_id: str) -> str:
+    async def _wait(self, task_id: str, timeout: float) -> str:
         """Poll a job until it ends. Free, so temporary problems are retried."""
-        end = time.monotonic() + JOB_TIMEOUT
+        start = time.monotonic()
+        end = start + timeout
         problems = 0
         while time.monotonic() < end:
-            await self._sleep(max(POLL_EVERY, _pace.reserve(submit=False)))
+            pause = min(max(POLL_EVERY, (time.monotonic() - start) / 20), MAX_POLL_EVERY)
+            await self._sleep(max(pause, _pace.reserve(submit=False)))
             retry_after = None
             try:
                 status, answer, retry_after = await self._cancellable(
@@ -262,7 +296,7 @@ class Client:
                     return answer["result_url"]
                 if state in ("failed", "error", "cancelled"):
                     raise JobFailed(
-                        f"ShotMatch could not process this image: {_text(answer.get('error')) or 'no reason given'} "
+                        f"ShotMatch could not process this: {_text(answer.get('error')) or 'no reason given'} "
                         f"(job {task_id}). If a credit was used for a failure on the ShotMatch side, "
                         "ask support to restore it."
                     )
@@ -277,14 +311,23 @@ class Client:
             else:
                 raise _api_error(status, answer, retry_after, f"Job {task_id} was already started.")
         raise ShotMatchError(
-            f"ShotMatch job {task_id} was not ready after {int(JOB_TIMEOUT / 60)} minutes. Run again with the same "
+            f"ShotMatch job {task_id} was not ready after {int(timeout / 60)} minutes. Run again with the same "
             "inputs, without restarting ComfyUI, to collect it at no extra cost."
         )
 
-    async def _get_file(self, url: str) -> tuple[int, bytes]:
-        async with self._session.get(url) as response:
+    async def _get_file(self, url: str, target: Path | None) -> tuple[int, bytes]:
+        async with self._session.get(url, timeout=TRANSFER_TIMEOUT) as response:
             if response.status != 200:
                 return response.status, b""
+            if target is not None:
+                size = 0
+                with open(target, "wb") as file:
+                    async for chunk in response.content.iter_chunked(1 << 20):
+                        size += len(chunk)
+                        if size > MAX_CLIP_RESULT:
+                            raise ShotMatchError("The result file from ShotMatch is larger than expected.")
+                        file.write(chunk)
+                return (200 if size else 502), b""
             data = bytearray()
             async for chunk in response.content.iter_chunked(1 << 18):
                 data += chunk
@@ -292,11 +335,11 @@ class Client:
                     raise ShotMatchError("The result file from ShotMatch is larger than expected.")
             return 200, bytes(data)
 
-    async def _download(self, url: str) -> bytes:
+    async def _download(self, url: str, target: Path | None = None) -> bytes:
         for attempt in range(4):
             await self._sleep(2.0 * attempt)
             try:
-                status, data = await self._cancellable(self._get_file(url))
+                status, data = await self._cancellable(self._get_file(url, target))
             except (aiohttp.ClientError, asyncio.TimeoutError):
                 continue
             if status == 200:
@@ -308,18 +351,39 @@ class Client:
             "ComfyUI, to collect it at no extra cost."
         )
 
-    async def run(self, key: str, path: str, make_payload) -> bytes:
-        """Result bytes for one image. `make_payload` uploads and is only called for a new job."""
+    async def _collect(self, key: str, path: str, make_payload, timeout: float, target: Path | None = None) -> Job:
+        """Start the job, or find it again, and get its result. `make_payload` uploads: new jobs only."""
         job = JOBS.get(key)
         if job is None:
             job = await self._submit(path, await make_payload())
             JOBS.put(key, job)
         if job.result is None:
             try:
-                job.result = await self._download(job.result_url or await self._wait(job.task_id))
+                data = await self._download(job.result_url or await self._wait(job.task_id, timeout), target)
             except JobFailed:
                 JOBS.forget(key)
                 raise
+            if target is None:
+                job.result = data
+                JOBS.put(key, job)
+        return job
+
+    async def run(self, key: str, path: str, make_payload) -> bytes:
+        """Result bytes for one image."""
+        return (await self._collect(key, path, make_payload, JOB_TIMEOUT)).result
+
+    async def run_to_file(self, key: str, path: str, make_payload, target: Path, timeout: float) -> None:
+        """Result of a long job, written to disk."""
+        await self._collect(key, path, make_payload, timeout, target)
+
+    async def run_text(self, key: str, path: str, make_payload, must_contain: bytes) -> bytes:
+        """A paid call that answers directly with a text file."""
+        job = JOBS.get(key)
+        if job is None:
+            _, raw = await self._pay(path, await make_payload())
+            if must_contain not in raw:
+                raise ShotMatchError(f"ShotMatch did not return the expected file. {UNKNOWN}")
+            job = Job(result=raw)
             JOBS.put(key, job)
         return job.result
 
