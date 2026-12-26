@@ -124,8 +124,7 @@ Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 
 
 - Your images, reference images and clips are uploaded to ShotMatch servers to be processed, with the settings of these nodes. Pictures are sent without metadata. In clips, the fields where ComfyUI stores the workflow are emptied first; other metadata of the file stays.
 - Uploads are not used to train AI models. See https://shotmatch.io/privacy for storage and deletion.
-- No telemetry. Loading ComfyUI contacts nothing. When a node runs, it also refreshes the public lists of presets and looks, at most once a day. They are kept in the `.shotmatch` folder.
-
+- No telemetry. Loading ComfyUI contacts nothing. When a node runs, it also refreshes the public lists of presets and looks, at most once a day. They are kept in the `.shotmatch` folder. Opening Settings > ShotMatch with a saved key asks ShotMatch for your plan and credits.
 - **Your key** is kept in one private file in your home folder and sent to shotmatch.io only. It is never written in workflows, pictures or ComfyUI's settings, and the panel can never show it again: only its last four characters.
 - **Shared ComfyUI:** there is one key for the whole ComfyUI. Anyone who can use it can spend your credits. Keep this in mind before opening it to a network.
 
