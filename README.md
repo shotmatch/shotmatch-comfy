@@ -2,6 +2,10 @@
 
 Make your ComfyUI images look like they were shot on film: colour looks, film grain, glow around lights, vintage lenses, print paper. You can also copy the colours of a reference image.
 
+[![Film of the demo graph: choose the look, the paper, the grain and the halation, click Run, then slide between before and after](docs/demo.gif)](docs/demo.mp4)
+
+*38 seconds, waiting time cut. Click the picture for the sharper video.*
+
 ![The same image before and after ShotMatch: warmer colours, a soft glow around the lamps, light film grain](docs/before_after.jpg)
 
 You choose the settings in ComfyUI. Your image is then sent to the [ShotMatch](https://shotmatch.io) service, which returns the finished image. Your graphics card does nothing, and no AI redraws your picture: only its colour and texture change, and some lenses bend it slightly.
@@ -35,14 +39,29 @@ A new account has 15 credits, given once. After that, you need a plan or a credi
 
 ## 3. Paste the key in ComfyUI
 
-1. In ComfyUI, click the gear (**Settings**) at the bottom left, then **ShotMatch** in the list.
-2. Paste the key and click **Save**.
+This pack adds its own page to the ComfyUI settings. There is nothing to set up: once the pack is installed and ComfyUI has restarted, the page is there.
 
-The key is checked at once. This check costs no credits. The panel then shows your plan and the credits you have left. Extra spaces and line breaks are removed for you. **Remove** deletes the key from this computer.
+1. In ComfyUI, click the gear (**Settings**) at the bottom left.
+2. In the list on the left, click **ShotMatch**. It is near the bottom, under **Other**.
+3. Paste your key in the **Paste your key here** field and click **Save**.
+4. Read the line above the field. **Key saved … It works.** means you are ready. It also shows your plan and the credits you have left.
+5. Close the settings. No restart is needed, and you never have to type the key in a node.
 
-![The ShotMatch panel in the ComfyUI settings, after a key was saved](docs/settings_panel.png)
+![The ShotMatch page in the ComfyUI settings, after a key was saved](docs/settings_panel.png)
 
 *The last characters of the key, the plan and the credits are masked in this picture.*
+
+| Button | What it does |
+|---|---|
+| **Save** | Checks the key with ShotMatch, then saves it. A key that ShotMatch does not know is not saved. |
+| **Check again** | Checks the saved key and shows your credits again. |
+| **Remove** | Deletes the key from this computer. Click it twice to confirm. |
+| **Create a key** | Opens the API Keys page of your ShotMatch account. |
+
+- You do this once per computer. The key is still there after a restart or an update of the pack.
+- Checking a key uses no credits.
+- The key is kept in a small file in your home folder (`.shotmatch/api_key.txt`), never in your workflows or your images. You can share both safely.
+- On a rented or shared ComfyUI, everyone who can open it can spend your credits. Click **Remove** when you are done.
 
 ## 4. Your first image
 
