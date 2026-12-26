@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from aiohttp import web
 
 ROOT = Path(__file__).resolve().parent.parent
 SOCKETS = ("IMAGE", "VIDEO", "SHOTMATCH_STACK")
@@ -43,6 +44,18 @@ def test_loads_by_path():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for schema in schemas.values():
         assert schema.display_name.removeprefix("ShotMatch ").split(" (")[0] in readme
+
+
+def test_loading_adds_the_key_panel(monkeypatch):
+    routes = web.RouteTableDef()
+    monkeypatch.setattr(sys.modules["server"].PromptServer.instance, "routes", routes, raising=False)
+    load_like_comfyui()
+    assert {(r.method, r.path) for r in routes} == {
+        ("GET", "/shotmatch/key"), ("POST", "/shotmatch/key"),
+        ("POST", "/shotmatch/key/check"), ("POST", "/shotmatch/key/remove"),
+    }
+    module = sys.modules[str(ROOT).replace(".", "_x_")]
+    assert (ROOT / module.WEB_DIRECTORY / "shotmatch.js").is_file()
 
 
 def test_old_comfyui_gets_a_clear_message(monkeypatch):
