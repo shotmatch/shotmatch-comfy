@@ -2,13 +2,13 @@
 
 Make your ComfyUI images look like they were shot on film: colour looks, film grain, glow around lights, vintage lenses, print paper. You can also copy the colours of a reference image.
 
-<!-- PICTURE before_after: docs/before_after.jpg -->
+![The same image before and after ShotMatch: warmer colours, a soft glow around the lamps, light film grain](docs/before_after.jpg)
 
 You choose the settings in ComfyUI. Your image is then sent to the [ShotMatch](https://shotmatch.io) service, which returns the finished image. Your graphics card does nothing, and no AI redraws your picture: only its colour and texture change, and some lenses bend it slightly.
 
 **You need a ShotMatch account.** Each image costs 1 or 2 credits. See [plans and prices](https://shotmatch.io/pricing).
 
-<!-- PICTURE graph: docs/graph.jpg -->
+![The demo graph in ComfyUI: generate an image, choose the film finish, render and compare](docs/graph.jpg)
 
 ## 1. Install
 
@@ -40,7 +40,9 @@ A new account has 15 credits, given once. After that, you need a plan or a credi
 
 The key is checked at once. This check costs no credits. The panel then shows your plan and the credits you have left. Extra spaces and line breaks are removed for you. **Remove** deletes the key from this computer.
 
-<!-- PICTURE panel: docs/settings_panel.png -->
+![The ShotMatch panel in the ComfyUI settings, after a key was saved](docs/settings_panel.png)
+
+*The last characters of the key, the plan and the credits are masked in this picture.*
 
 ## 4. Your first image
 
@@ -138,7 +140,7 @@ Write to hello@shotmatch.io. Never send your API key.
 
 ### What has been tested
 
-Render on images has been run with the real service, in ComfyUI 0.50.0 on Linux. The other paid nodes have only been run against a simulated service so far. **Render Clip is experimental:** try it on a short clip first.
+Render on images and the key panel have been run with the real service, in ComfyUI 0.50.0 on Linux. The other paid nodes have only been run against a simulated service so far. **Render Clip is experimental:** try it on a short clip first.
 
 ### Other ways to give the key
 
