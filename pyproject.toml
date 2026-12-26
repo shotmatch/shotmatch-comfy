@@ -1,0 +1,20 @@
+[project]
+name = "shotmatch"
+description = "Film finish for AI images: colour presets, emulsion film grain, halation, bloom, vintage lenses and colour match, through the ShotMatch API."
+version = "1.0.0"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [] # torch, numpy, Pillow and aiohttp come with ComfyUI
+classifiers = ["Operating System :: OS Independent"]
+
+[project.urls]
+# TO FILL BY THE OWNER before publishing: the public repository address.
+Repository = "https://github.com/OWNER-TO-FILL/comfyui-shotmatch"
+Documentation = "https://shotmatch.io/docs/api"
+
+[tool.comfy]
+# TO FILL BY THE OWNER before publishing: permanent, cannot be changed later.
+PublisherId = "OWNER-TO-FILL"
+DisplayName = "ShotMatch"
+Icon = "https://shotmatch.io/static/img/logo.png"
+requires-comfyui = ">=0.4.0"

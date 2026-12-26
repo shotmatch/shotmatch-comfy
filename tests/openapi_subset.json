@@ -1,0 +1,1337 @@
+{
+ "source": "https://shotmatch.io/docs/openapi.json, read 2026-12-26",
+ "paths": {
+  "/match": {
+   "request": "MatchRequest",
+   "credits": 1
+  },
+  "/film-effects/apply": {
+   "request": "FilmEffectsApplyRequest",
+   "credits": 1
+  },
+  "/stacks/apply": {
+   "request": "StackApplyRequest",
+   "credits": 2
+  },
+  "/presets/{preset_name}/apply": {
+   "request": "PresetApplyRequest",
+   "credits": 1
+  }
+ },
+ "schemas": {
+  "MatchRequest": {
+   "type": "object",
+   "properties": {
+    "method": {
+     "enum": [
+      "natural",
+      "direct",
+      "smooth",
+      "balanced"
+     ],
+     "type": "string"
+    },
+    "params": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/MatchParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reference": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reference_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "target": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "target_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "MatchParams": {
+   "type": "object",
+   "properties": {
+    "black_threshold": {
+     "maximum": 0.3,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "film_effects": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/FilmEffectsParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "highlight_threshold": {
+     "maximum": 1.0,
+     "minimum": 0.7,
+     "type": "number"
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "n_iterations": {
+     "anyOf": [
+      {
+       "maximum": 10,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "n_slices": {
+     "anyOf": [
+      {
+       "maximum": 500,
+       "minimum": 10,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "preserve_blacks": {
+     "type": "boolean"
+    },
+    "preserve_highlights": {
+     "type": "boolean"
+    },
+    "preview_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "fast",
+        "balanced",
+        "quality"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "preview_only": {
+     "type": "boolean"
+    },
+    "saturation_clamp": {
+     "maximum": 2.0,
+     "minimum": 0.5,
+     "type": "number"
+    },
+    "seed": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "transfer_L": {
+     "type": "boolean"
+    },
+    "transfer_a": {
+     "type": "boolean"
+    },
+    "transfer_b": {
+     "type": "boolean"
+    }
+   }
+  },
+  "FilmEffectsParams": {
+   "type": "object",
+   "properties": {
+    "bloom": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/BloomParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "chromatic_aberration": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/ChromaticAberrationParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "clarity": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/ClarityParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "film_curves": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/FilmCurvesParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "flicker": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/FlickerParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "lens": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/LensParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "noise": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/NoiseParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "preset": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "scratch_dust": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/ScratchDustParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "sharpen": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/SharpenParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tone_mapping": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/ToneMappingParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "vignette": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/VignetteParams"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "BloomParams": {
+   "type": "object",
+   "properties": {
+    "color_tint": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "radius": {
+     "maximum": 0.2,
+     "minimum": 0.01,
+     "type": "number"
+    },
+    "threshold": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    }
+   }
+  },
+  "ChromaticAberrationParams": {
+   "type": "object",
+   "properties": {
+    "blue_shift": {
+     "maximum": 3.0,
+     "minimum": -3.0,
+     "type": "number"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "red_shift": {
+     "maximum": 3.0,
+     "minimum": -3.0,
+     "type": "number"
+    }
+   }
+  },
+  "ClarityParams": {
+   "type": "object",
+   "properties": {
+    "enabled": {
+     "type": "boolean"
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "strength": {
+     "maximum": 2.0,
+     "minimum": 0.0,
+     "type": "number"
+    }
+   }
+  },
+  "FilmCurvesParams": {
+   "type": "object",
+   "properties": {
+    "contrast": {
+     "maximum": 2.0,
+     "minimum": 0.5,
+     "type": "number"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "highlight_compression": {
+     "maximum": 0.3,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "shadow_lift": {
+     "maximum": 0.2,
+     "minimum": 0.0,
+     "type": "number"
+    }
+   }
+  },
+  "FlickerParams": {
+   "type": "object",
+   "properties": {
+    "amount": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "color_fade": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "flashes": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "frame": {
+     "maximum": 10000000,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "gate_weave": {
+     "anyOf": [
+      {
+       "maximum": 8.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "intensity": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "preset": {
+     "anyOf": [
+      {
+       "enum": [
+        "silent_1920s",
+        "home_movie_8mm",
+        "print_70s",
+        "film_16mm"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "seed": {
+     "maximum": 4294967295,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "speed": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "unevenness": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "LensParams": {
+   "type": "object",
+   "properties": {
+    "coating": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": -1.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "diffusion": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "distortion": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": -1.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "falloff": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "flare_color": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": -1.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "flare_threshold": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "fringing": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ghosts": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "glare": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "halo": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "intensity": {
+     "anyOf": [
+      {
+       "maximum": 2.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "mumps": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "preset": {
+     "anyOf": [
+      {
+       "enum": [
+        "vintage_prime",
+        "mist_filter",
+        "zoom_70s",
+        "anamorphic",
+        "camcorder_90s",
+        "soviet_swirl",
+        "studio_classic",
+        "pastel_glow",
+        "gold_flare",
+        "yellowed_glass",
+        "petzval_portrait",
+        "eastern_scope"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "softness": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "streak": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "sweet_spot": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "swirl": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "NoiseParams": {
+   "type": "object",
+   "properties": {
+    "color_amount": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "engine": {
+     "enum": [
+      "classic",
+      "emulsion"
+     ],
+     "type": "string"
+    },
+    "film": {
+     "enum": [
+      "daylight_50",
+      "tungsten_200",
+      "daylight_250",
+      "tungsten_500",
+      "bw_negative_250",
+      "reversal_100",
+      "bw_reversal_200"
+     ],
+     "type": "string"
+    },
+    "gate": {
+     "enum": [
+      "super_8",
+      "standard_16",
+      "super_16",
+      "academy_35",
+      "super_35",
+      "35mm_8perf",
+      "65mm_5perf",
+      "65mm_15perf"
+     ],
+     "type": "string"
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "master_edge": {
+     "anyOf": [
+      {
+       "maximum": 16384,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "push": {
+     "maximum": 3,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "resolution": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "roughness": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "seed": {
+     "anyOf": [
+      {
+       "maximum": 4294967295,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "size": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    }
+   }
+  },
+  "ScratchDustParams": {
+   "type": "object",
+   "properties": {
+    "blend": {
+     "anyOf": [
+      {
+       "enum": [
+        "natural",
+        "multiply",
+        "screen",
+        "overlay",
+        "soft_light",
+        "difference"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "dust": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "frame": {
+     "maximum": 10000000,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "hair_opacity": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "hair_size": {
+     "anyOf": [
+      {
+       "maximum": 3.0,
+       "minimum": 0.25,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "hair_style": {
+     "anyOf": [
+      {
+       "enum": [
+        "classic",
+        "film"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "hairs": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "intensity": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "opacity": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "polarity": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "preset": {
+     "anyOf": [
+      {
+       "enum": [
+        "silent_1920s",
+        "home_movie_8mm",
+        "print_70s",
+        "film_16mm"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "scratch_persistence": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "scratches": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "seed": {
+     "maximum": 4294967295,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "tint": {
+     "anyOf": [
+      {
+       "pattern": "^#[0-9a-fA-F]{6}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tint_amount": {
+     "anyOf": [
+      {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tone": {
+     "anyOf": [
+      {
+       "enum": [
+        "both",
+        "dark",
+        "light"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "SharpenParams": {
+   "type": "object",
+   "properties": {
+    "amount": {
+     "maximum": 3.0,
+     "minimum": 0.5,
+     "type": "number"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "radius": {
+     "maximum": 3.0,
+     "minimum": 0.5,
+     "type": "number"
+    }
+   }
+  },
+  "ToneMappingParams": {
+   "type": "object",
+   "properties": {
+    "enabled": {
+     "type": "boolean"
+    },
+    "grid_size": {
+     "maximum": 16,
+     "minimum": 4,
+     "type": "integer"
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "strength": {
+     "maximum": 4.0,
+     "minimum": 1.0,
+     "type": "number"
+    }
+   }
+  },
+  "VignetteParams": {
+   "type": "object",
+   "properties": {
+    "enabled": {
+     "type": "boolean"
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "radius": {
+     "maximum": 1.0,
+     "minimum": 0.3,
+     "type": "number"
+    },
+    "softness": {
+     "maximum": 1.0,
+     "minimum": 0.1,
+     "type": "number"
+    }
+   }
+  },
+  "FilmEffectsApplyRequest": {
+   "type": "object",
+   "properties": {
+    "effects": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "image": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "image_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "preset": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "StackApplyRequest": {
+   "type": "object",
+   "properties": {
+    "image": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "image_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "stack_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "steps": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/components/schemas/ActionStep"
+       },
+       "maxItems": 20,
+       "minItems": 1,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "ActionStep": {
+   "type": "object",
+   "properties": {
+    "enabled": {
+     "type": "boolean"
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "params": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "type": {
+     "enum": [
+      "preset",
+      "custom_preset",
+      "adjust",
+      "effect",
+      "spatial_fx",
+      "look",
+      "white_balance",
+      "ai_grade",
+      "color_match",
+      "ntsc",
+      "osd",
+      "camera"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "params"
+   ]
+  },
+  "PresetApplyRequest": {
+   "type": "object",
+   "properties": {
+    "image": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "image_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "intensity": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    }
+   }
+  },
+  "PresignRequest": {
+   "type": "object",
+   "properties": {
+    "content_length": {
+     "anyOf": [
+      {
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "content_type": {
+     "type": "string"
+    },
+    "filename": {
+     "type": "string"
+    },
+    "folder": {
+     "enum": [
+      "images",
+      "references",
+      "videos",
+      "avatars"
+     ],
+     "type": "string"
+    }
+   }
+  }
+ }
+}
