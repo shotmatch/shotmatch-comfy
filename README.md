@@ -1,47 +1,68 @@
 # ShotMatch nodes for ComfyUI
 
-Give your generated images and clips a film finish: looks, film grain, halation, vintage lenses, dust, VHS, and colour match to a reference image.
+Make your ComfyUI images look like they were shot on film: colour looks, film grain, glow around lights, vintage lenses, print paper. You can also copy the colours of a reference image.
 
-The nodes send your picture to the [ShotMatch](https://shotmatch.io) API and return the processed picture. Nothing runs on your GPU. The processing is image maths, not a generative model: the content of your picture is not redrawn.
+<!-- PICTURE before_after: docs/before_after.jpg -->
 
-**You need a ShotMatch account and API key, and each image uses credits.**
+You choose the settings in ComfyUI. Your image is then sent to the [ShotMatch](https://shotmatch.io) service, which returns the finished image. Your graphics card does nothing, and no AI redraws your picture: only its colour and texture change, and some lenses bend it slightly.
 
-## Install
+**You need a ShotMatch account.** Each image costs 1 or 2 credits. A free account comes with 15 credits, once ([plans and prices](https://shotmatch.io/pricing)).
 
-You need ComfyUI 0.4.0 or newer.
+<!-- PICTURE graph: docs/graph.jpg -->
 
-- **ComfyUI-Manager:** not listed yet. Install by hand for now.
-- **By hand:** in `ComfyUI/custom_nodes/`, run `git clone https://github.com/shotmatch/shotmatch-comfy`, then restart ComfyUI. There is nothing else to install.
+## 1. Install
 
-## API key
+You need ComfyUI 0.4.0 or newer. The pack is not in ComfyUI-Manager yet, so install it by hand:
 
-Create a key at https://shotmatch.io/account/api-keys, then choose one of these:
+1. Open a terminal in the `custom_nodes` folder of your ComfyUI.
+2. Run `git clone https://github.com/shotmatch/shotmatch-comfy`
+3. Restart ComfyUI, then reload its page in your browser.
 
-- Set the `SHOTMATCH_API_KEY` environment variable, then restart ComfyUI.
-- Save the key, alone, in a text file named `api_key.txt` in a folder named `.shotmatch` in your home folder (`C:\Users\you\.shotmatch\api_key.txt` on Windows, `~/.shotmatch/api_key.txt` on macOS and Linux).
+There is nothing else to install.
 
-On a remote Linux machine, this command asks for the key without showing it, and saves it for your user only:
+**To update later:** run `git pull` in the `shotmatch-comfy` folder, then restart ComfyUI.
 
-```
-bash -c 'umask 077; mkdir -p ~/.shotmatch; read -rsp "ShotMatch API key: " k; echo; printf %s "$k" > ~/.shotmatch/api_key.txt; chmod 600 ~/.shotmatch/api_key.txt'
-```
+## 2. Create your account and your key
 
-The file is read at each run, so no restart is needed. If both exist, the environment variable is used. There is no key field on the nodes, on purpose: ComfyUI saves node fields in workflows and inside the pictures it writes.
+An API key is a long password that lets ComfyUI use your ShotMatch account.
 
-Anyone who can run workflows on your ComfyUI can spend your credits. Keep this in mind before opening it to a network.
+1. Go to [shotmatch.io](https://shotmatch.io) and click **Sign In**. Choose **Continue with Google**, or type your email and click **Email me a sign-in link**. There is no password to create.
+2. Open the [API Keys page](https://shotmatch.io/account/api-keys).
+3. Type a name in the **Name your key** field, for example `ComfyUI`, and click **Create**.
+4. Click **Copy** right away. The whole key is shown only once. If you lose it, create another one.
 
-## How it works
+Every plan can use the API, the free one included.
 
-1. Add the settings you want, such as Grain and Halation, and chain them by their `stack` connection. They are free and send nothing.
-2. Connect the last one to **ShotMatch Render**. The whole chain is sent in **one call**, so ten settings cost the same as two, and the picture is processed once.
+## 3. Paste the key in ComfyUI
 
-The order of the nodes does not matter: ShotMatch always works in the order lens, adjust, look, print paper, bloom, halation, chromatic aberration, vignette, scratches and dust, grain, tape. If the same node is in the chain twice, the last one is used.
+1. In ComfyUI, click the gear (**Settings**) at the bottom left, then **ShotMatch** in the list.
+2. Paste the key and click **Save**.
 
-In a hurry? **One-Click Look** gives a complete look in a single node.
+The key is checked at once, for free. The panel then shows your plan and the credits you have left. Extra spaces and line breaks are removed for you. **Remove** deletes the key from this computer.
+
+<!-- PICTURE panel: docs/settings_panel.png -->
+
+## 4. Your first image
+
+1. Open **Templates** in the left bar of ComfyUI, find this pack in the list, and open `full_chain_2_credits`.
+2. In the **Load Image** node, choose one of your pictures.
+3. In **ShotMatch Render**, set `mode` to `show cost only` and click **Run**. The price appears on the node while it runs. Nothing is sent or paid.
+4. Set `mode` back to `render` and click **Run** again. This image costs 2 credits.
+5. Change a setting, for example the `preset` of **Look / Film Stock**, and run again. Each new result is paid.
+
+`demo_film_finish` is the graph in the picture above. It first generates an image with Krea 2, so it needs those model files.
+
+## 5. How the chain works
+
+- **Settings nodes** (Look, Grain, Halation…) are free. They only hold your choices. Connect them one after the other by their `stack` dots.
+- **ShotMatch Render** is the one that pays. Connect your image and the last settings node to it. The whole chain goes in one call, so ten settings cost the same as two.
+- **The order does not matter.** ShotMatch always works in this order: lens, adjust, look, print paper, bloom, halation, chromatic aberration, vignette, scratches and dust, grain, tape. If the same node is there twice, the last one is used.
+
+In a hurry? **One-Click Look** gives a complete look in one node, for 1 credit.
 
 ## Nodes and costs
 
-All nodes are in the `ShotMatch` menu.
+To add one, double-click an empty spot of the graph and type `ShotMatch`.
 
 | Node | What it does | Credits |
 |---|---|---|
@@ -83,6 +104,56 @@ Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 
 - **A paid request is never repeated automatically.** Only status checks and downloads are retried.
 - **Cancel** stops waiting, but a job already started still uses its credits. Run the same inputs again without restarting ComfyUI and the node collects that job instead of paying twice. This works as long as ShotMatch still has the job.
 
+## If something goes wrong
+
+| Message or problem | What to do |
+|---|---|
+| No ShotMatch API key found | Open Settings > ShotMatch and paste your key (step 3). |
+| ShotMatch does not recognise this key | Create a new key and use its **Copy** button. |
+| This key is incomplete | The list on the API Keys page shows only the start of each key. Create a new key and copy it whole. |
+| ShotMatch refused the API key (401) | The key was revoked or mistyped. Save a new one. |
+| Not enough ShotMatch credits (402) | See [plans and credit packs](https://shotmatch.io/pricing). |
+| ShotMatch refused this call (403) | Your plan does not include this: clips and Export LUT need a paid plan. |
+| Too many ShotMatch requests (429) | Wait for the time shown, then run again. |
+| This run would use … credits, and credit_limit is … | Your safety limit stopped the run and nothing was paid. Raise `credit_limit` if you agree with the price. |
+| The job may have been accepted and charged | The connection was lost at a bad moment. Check your credits on your account page before running again. |
+| No ShotMatch in Settings, or no ShotMatch nodes | Restart ComfyUI and reload the page. Check that ComfyUI is 0.4.0 or newer. |
+| The before/after slider does not show | Turn on **Nodes 2.0** in ComfyUI. |
+
+## Privacy
+
+- Your images, reference images and clips are uploaded to ShotMatch servers to be processed, with the settings of these nodes. Pictures are sent without metadata. In clips, the fields where ComfyUI stores the workflow are emptied first; other metadata of the file stays.
+- Uploads are not used to train AI models. See https://shotmatch.io/privacy for storage and deletion.
+- No telemetry. Loading ComfyUI contacts nothing. When a node runs, it also refreshes the public lists of presets and looks, at most once a day. They are kept in the `.shotmatch` folder.
+
+- **Your key** is kept in one private file in your home folder and sent to shotmatch.io only. It is never written in workflows, pictures or ComfyUI's settings, and the panel can never show it again: only its last four characters.
+- **Shared ComfyUI:** there is one key for the whole ComfyUI. Anyone who can use it can spend your credits. Keep this in mind before opening it to a network.
+
+## Help
+
+Write to hello@shotmatch.io. Never send your API key.
+
+---
+
+## Technical details
+
+### What has been tested
+
+Render on images has been run with the real service, in ComfyUI 0.50.0 on Linux. The other paid nodes have only been run against a simulated service so far. **Render Clip is experimental:** try it on a short clip first.
+
+### Other ways to give the key
+
+- The `SHOTMATCH_API_KEY` environment variable, then a restart of ComfyUI. It wins over a saved key, and the panel says so.
+- A text file with the key alone: `C:\Users\you\.shotmatch\api_key.txt` on Windows, `~/.shotmatch/api_key.txt` on macOS and Linux. This is the file the panel writes. It is read at each run, so no restart is needed.
+
+On a remote Linux machine, this command asks for the key without showing it:
+
+```
+bash -c 'umask 077; mkdir -p ~/.shotmatch; read -rsp "ShotMatch API key: " k; echo; printf %s "$k" > ~/.shotmatch/api_key.txt; chmod 600 ~/.shotmatch/api_key.txt'
+```
+
+There is no key field on the nodes, on purpose: ComfyUI saves node fields in workflows and inside the pictures it writes.
+
 ### Notes on some nodes
 
 - **Look / Film Stock:** the menu lists looks with neutral names. For any other preset, film stocks included, type its id in `other_preset_id`. The [public list](https://shotmatch.io/api/v1/presets) gives every id.
@@ -93,7 +164,7 @@ Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 
 - **Export LUT:** compare an image before and after a colour change (Adjust, Look, Print Paper or Color Match). A LUT cannot hold grain, glow or lens effects.
 - **Render Clip:** up to 90 seconds and 1 GB. Every started second is counted in the estimate; ShotMatch charges from the duration it measures. A render can take many minutes. An MP4 is sent as it is, and other sources are first encoded by ComfyUI. Plans below Business return at most 1920 pixels on the long side.
 
-## Good to know
+### Limits
 
 - **8 bits:** images are sent as 8-bit PNG files, so the result has 256 levels per channel, even though ComfyUI works in floating point. Values outside 0 to 1 are clipped. Use as few paid nodes in a row as you can, and put them last.
 - **Limit:** 25 MB per image. A PNG above that is sent as a JPEG (quality 97), with a note in the console.
@@ -101,26 +172,16 @@ Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 
 - **Clips:** use Render Clip, not a batch of frames in Render. Frames are paid one by one, and their grain does not move as it does in a clip.
 - Large batches are slowed down to respect the limit of 30 paid requests per minute.
 
-## Examples
+### Example workflows
 
-In `example_workflows`, also listed in ComfyUI under Workflow > Browse Templates:
+In ComfyUI, open **Templates** in the left bar, or take the files in `example_workflows`:
 
 - `one_click_look_1_credit`: one node, one look.
 - `full_chain_2_credits`: eight settings nodes, one call.
 - `match_then_film_finish_2_credits`: match a reference, then add grain and halation.
 - `demo_film_finish`: generate an image with Krea 2, add look, print paper, grain and halation, then compare before and after (2 credits). It needs a recent ComfyUI, the Krea 2 Turbo model files, and Nodes 2.0 turned on for the before and after slider.
 
-## Privacy
-
-- Your images, reference images and clips are uploaded to ShotMatch servers to be processed, with the settings of these nodes. Pictures are sent without metadata. In clips, the fields where ComfyUI stores the workflow are emptied first; other metadata of the file stays.
-- Uploads are not used to train AI models. See https://shotmatch.io/privacy for storage and deletion.
-- No telemetry. Loading ComfyUI contacts nothing. When a node runs, it also refreshes the public lists of presets and looks, at most once a day. They are kept in the `.shotmatch` folder.
-
-## Help
-
-Write to hello@shotmatch.io. Never send your API key.
-
-## Tests
+### Tests
 
 `python -m pytest tests` runs against a local mock server. No credit is used and shotmatch.io is not contacted.
 
