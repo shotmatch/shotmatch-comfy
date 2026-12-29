@@ -3,3 +3,4 @@ tests/
 .comfyignore
 DEVELOPMENT.md
 docs/
+.github/

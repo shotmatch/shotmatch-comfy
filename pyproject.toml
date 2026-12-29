@@ -12,8 +12,8 @@ Repository = "https://github.com/shotmatch/shotmatch-comfy"
 Documentation = "https://shotmatch.io/docs/api"
 
 [tool.comfy]
-# Set when the pack is published on the ComfyUI registry.
-PublisherId = ""
+# Publisher on registry.comfy.org. The id cannot change.
+PublisherId = "shotmatch"
 DisplayName = "ShotMatch"
 Icon = "https://shotmatch.io/static/img/logo.png"
 requires-comfyui = ">=0.4.0"
