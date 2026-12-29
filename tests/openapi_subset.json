@@ -799,7 +799,7 @@
       "tungsten_500",
       "bw_negative_250",
       "reversal_100",
-      "bw_reversal_200"
+      "bw_reversal_200", "bw_fine_100"
      ],
      "type": "string"
     },

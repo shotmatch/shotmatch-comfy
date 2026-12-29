@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Grain: new black and white film `bw_fine_100`.
+
 ## 1.1.0
 
 - Settings > ShotMatch: paste, check and remove your API key inside ComfyUI, and see your plan and remaining credits. The key is saved in the same private file as before.

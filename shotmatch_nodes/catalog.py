@@ -24,7 +24,7 @@ LENSES = [
 ]
 FILMS = [
     "daylight_50", "tungsten_200", "daylight_250", "tungsten_500",
-    "bw_negative_250", "reversal_100", "bw_reversal_200",
+    "bw_negative_250", "reversal_100", "bw_reversal_200", "bw_fine_100",
 ]
 FORMATS = [
     "super_8", "standard_16", "super_16", "academy_35", "super_35", "35mm_8perf", "65mm_5perf", "65mm_15perf",
