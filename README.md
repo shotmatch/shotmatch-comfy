@@ -103,7 +103,7 @@ To add one, double-click an empty spot of the graph and type `ShotMatch`.
 | **Render** | | |
 | Render | Applies the chain to images | 1 or 2 per image, see below |
 | One-Click Look | Colour, grain, glow and vignette, ready-made | 1 per image |
-| Render Clip (experimental) | Applies the chain to a clip | 1 per second, 2 in `perfect` quality, paid plan |
+| Render Clip (experimental) | Applies the chain to a clip | HD: 1 per second, 2 in `perfect` quality. 4K: 1 for every 6 frames, plus 1 per second in `perfect`. Paid plan |
 | **Color** | | |
 | Color Match | Colours of 1 to 4 reference images | 1 per image |
 | Export LUT | Saves a colour change as a .cube file | 2 per file, paid plan |
@@ -117,7 +117,7 @@ To add one, double-click an empty spot of the graph and type `ShotMatch`.
 | Anything else: Adjust, Print Paper, VHS / MiniDV, Halation with Bloom, or a Look with other settings | 2 |
 | Nothing, or everything at zero | 0, nothing is sent |
 
-Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 26 December 2026. Current prices: https://shotmatch.io/pricing
+Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 30 December 2026. Current prices: https://shotmatch.io/pricing
 
 - **See the price first:** set `mode` to `show cost only` on Render or Render Clip. Nothing is sent. The price shows on the node while it runs. To keep it on screen, connect the `info` output to a Preview as Text node.
 - **Each image of a batch is paid separately.** `credit_limit` stops a run before anything is sent if it would cost more.
@@ -137,6 +137,7 @@ Costs come from the [API documentation](https://shotmatch.io/docs/api), read on 
 | ShotMatch refused this call (403) | Your plan does not include this: clips and Export LUT need a paid plan. |
 | Too many ShotMatch requests (429) | Wait for the time shown, then run again. |
 | This run would use … credits, and credit_limit is … | Your safety limit stopped the run and nothing was paid. Raise `credit_limit` if you agree with the price. |
+| This run costs … ShotMatch credits, above your credit_limit | ShotMatch read the clip and its price is above your limit. No credit was used. Raise `credit_limit`, or resize the clip to 1080p. |
 | The job may have been accepted and charged | The connection was lost at a bad moment. Check your credits on your account page before running again. |
 | No ShotMatch in Settings, or no ShotMatch nodes | Restart ComfyUI and reload the page. Check that ComfyUI is 0.4.0 or newer. |
 | The before/after slider does not show | Turn on **Nodes 2.0** in ComfyUI. |
@@ -182,7 +183,7 @@ There is no key field on the nodes, on purpose: ComfyUI saves node fields in wor
 - **Lens:** some lenses bend the picture a little, so a mask made before may no longer fit exactly.
 - **Scratches & Dust:** `era` sets everything. Move `dust`, `hairs` or `scratches` above -1 to choose your own value.
 - **Export LUT:** compare an image before and after a colour change (Adjust, Look, Print Paper or Color Match). A LUT cannot hold grain, glow or lens effects.
-- **Render Clip:** up to 90 seconds and 1 GB. Every started second is counted in the estimate; ShotMatch charges from the duration it measures. A render can take many minutes. An MP4 is sent as it is, and other sources are first encoded by ComfyUI. Plans below Business return at most 1920 pixels on the long side.
+- **Render Clip:** up to 90 seconds and 1 GB. Above 2112 pixels on the long side, a clip is 4K and is paid by the frame: 10 seconds at 30 frames per second cost 50 credits, and twice as much at 60. The node shows an estimate; ShotMatch reads the file, and refuses the job without using a credit if it costs more than `credit_limit`. A render can take many minutes. An MP4 is sent as it is, and other sources are first encoded by ComfyUI. Plans below Business return at most 1920 pixels on the long side, at the HD price. To pay the HD price on any plan, resize the clip to 1080p first.
 
 ### Limits
 

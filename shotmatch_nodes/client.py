@@ -128,6 +128,7 @@ class Client:
         self._check_cancel = check_cancel
         self._session: aiohttp.ClientSession | None = None
         self.credits_remaining: int | None = None
+        self.credits_required: int | None = None  # price of the last paid call, when it is given
         self.paid_calls = 0
 
     async def __aenter__(self):
@@ -199,6 +200,16 @@ class Client:
             raise ShotMatchError(f"HTTP {status}")
         return answer
 
+    async def plan(self) -> str | None:
+        """The plan of the account (free), or None when it cannot be read."""
+        await self._sleep(_pace.reserve(submit=False))
+        try:
+            status, answer, _ = await self._cancellable(self._call("GET", "/account"))
+        except (aiohttp.ClientError, asyncio.TimeoutError):
+            return None
+        plan = answer.get("plan")
+        return plan.lower() if status == 200 and isinstance(plan, str) else None
+
     async def upload(self, data: bytes, content_type: str) -> str:
         """Upload a picture (free) and return its storage key."""
         name = "image.png" if content_type == "image/png" else "image.jpg"
@@ -261,6 +272,8 @@ class Client:
         if status not in (200, 202):
             raise _api_error(status, answer, retry_after, "Nothing was processed.")
         self.paid_calls += 1
+        price = answer.get("credits_required")
+        self.credits_required = price if type(price) is int else None
         return answer, raw
 
     async def _submit(self, path: str, payload: dict) -> Job:
@@ -414,6 +427,11 @@ def _api_error(status: int, answer: dict, retry_after: float | None, after: str)
         text = f"Not enough ShotMatch credits (402).{detail} See {PRICING_PAGE}."
     elif status == 403:
         text = f"ShotMatch refused this call (403): {reason or 'your plan does not include it'}."
+    elif status == 409 and answer.get("code") == "price_changed":
+        need = answer.get("credits_required")
+        price = f"This run costs {need} ShotMatch credits" if type(need) is int else "This run costs more"
+        text = (f"{price}, above your credit_limit. No credit was used. "
+                "Raise credit_limit if you agree with the price, or resize the clip to 1080p.")
     elif status == 429:
         wait = f"{int(retry_after)} seconds" if retry_after else "a minute"
         text = f"Too many ShotMatch requests (429). Wait {wait}, then run again."

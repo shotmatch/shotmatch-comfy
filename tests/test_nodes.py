@@ -211,8 +211,15 @@ Clip = render_nodes.ShotMatchRenderClip
 
 
 class FakeVideo:
-    def __init__(self, seconds=4.2, saved=None):
+    def __init__(self, seconds=4.2, saved=None, long_edge=1920, rate=30):
         self.seconds, self.saved, self.metadata = seconds, saved or seconds, None
+        self.long_edge, self.rate = long_edge, rate
+
+    def get_dimensions(self):
+        return 100, self.long_edge
+
+    def get_frame_rate(self):
+        return self.rate
 
     def get_duration(self):
         return self.seconds
@@ -221,7 +228,7 @@ class FakeVideo:
         self.metadata = metadata
         assert format == "mp4"
         with open(path, "wb") as file:
-            file.write(b"clip|%f|" % self.saved)
+            file.write(b"clip|%f|%d|%d|" % (self.saved, self.long_edge, self.rate))
 
 
 def clip(run, video, **changes):
@@ -234,10 +241,11 @@ def test_clip(run, mock):
     result = clip(run, video)
     path, body = mock.submits[0]
     assert path == "/stacks/apply-video" and body["duration"] == 4.2 and body["quality"] == "pro"
+    assert body["max_credits"] == 15 and "account" not in mock.events
     assert body["video_key"].startswith("videos/")
     effects = body["steps"][-2]["params"]["effects"]
     assert body["grain_seed"] == 0 and "seed" not in effects["noise"] and "flicker" in effects
-    assert open(result.path, "rb").read() == b"graded clip|4.200000|"
+    assert open(result.path, "rb").read() == b"graded clip|4.200000|1920|30|"
     assert video.metadata == {"prompt": "", "workflow": "", "comment": ""}
     assert STATE.shown[0] == "About 5 credits for 4.2 s"
     assert [f.name for f in (STATE.folder / "temp").iterdir()] == [result.path.replace("\\", "/").split("/")[-1]]
@@ -267,6 +275,61 @@ def test_clip_cost_only(run, mock):
     video = FakeVideo(20)
     assert clip(run, video, mode="show cost only", quality="perfect") is video
     assert mock.events == [] and STATE.shown[0].startswith("About 40 credits for 20.0 s: Lens > Adjust")
+
+
+@pytest.mark.parametrize("video, quality, cost, hd", [
+    (FakeVideo(10, long_edge=3840), "pro", 50, 10),
+    (FakeVideo(10, long_edge=3840, rate=60), "pro", 100, 10),
+    (FakeVideo(10, long_edge=3840, rate=24), "perfect", 50, 20),
+    (FakeVideo(2, long_edge=2113, rate=25), "pro", 9, 2),
+])
+def test_clip_cost_in_4k_is_by_the_frame(run, mock, video, quality, cost, hd):
+    clip(run, video, mode="show cost only", quality=quality)
+    assert f"{cost} credits for" in STATE.shown[0] and f"({hd} if your plan renders in 1080p)" in STATE.shown[0]
+    assert mock.events == []
+
+
+def test_a_little_over_1080p_is_still_hd(run, mock):
+    clip(run, FakeVideo(10, long_edge=2112), mode="show cost only")
+    assert STATE.shown[0].startswith("About 10 credits for 10.0 s:")
+
+
+def test_4k_clip_over_the_limit_is_not_uploaded(run, mock):
+    mock.plan = "Studio"
+    with pytest.raises(ShotMatchError, match="50 ShotMatch credits.*in 4K.*Nothing was sent"):
+        clip(run, FakeVideo(10, long_edge=3840))
+    assert mock.events == ["account"]
+
+
+def test_4k_clip_on_a_plan_that_renders_in_1080p(run, mock):
+    clip(run, FakeVideo(10, long_edge=3840))
+    assert mock.submits[0][1]["max_credits"] == 15
+
+
+def test_4k_clip_within_the_limit(run, mock):
+    clip(run, FakeVideo(10, long_edge=3840), credit_limit=50)
+    assert "account" not in mock.events and mock.submits[0][1]["max_credits"] == 50
+
+
+def test_price_refused_by_shotmatch(run, mock):
+    mock.submit_answers = [(409, {"code": "price_changed", "credits_required": 40, "credits_shown": 15}, {})]
+    with pytest.raises(ShotMatchError, match="costs 40 ShotMatch credits, above your credit_limit. No credit was used"):
+        clip(run, FakeVideo())
+
+
+def test_the_price_taken_is_the_one_of_shotmatch(run, mock):
+    mock.submit_answers = [(202, {"success": True, "task_id": "video_9", "credits_required": 7}, {})]
+    mock.video_9 = b"done"
+    clip(run, FakeVideo())
+    assert "7 credits" in STATE.shown[-1]
+
+
+def test_another_limit_collects_the_same_job(run, mock):
+    mock.on_submit = lambda: setattr(STATE, "cancel", True)
+    with pytest.raises(Interrupted):
+        clip(run, FakeVideo())
+    clip(run, FakeVideo(), credit_limit=40)
+    assert len(mock.submits) == 1
 
 
 def test_clip_needs_a_paid_plan(run, mock):

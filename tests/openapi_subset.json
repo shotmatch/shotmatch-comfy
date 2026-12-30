@@ -799,7 +799,8 @@
       "tungsten_500",
       "bw_negative_250",
       "reversal_100",
-      "bw_reversal_200", "bw_fine_100"
+      "bw_reversal_200",
+      "bw_fine_100"
      ],
      "type": "string"
     },
@@ -1465,6 +1466,17 @@
      "anyOf": [
       {
        "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "max_credits": {
+     "anyOf": [
+      {
+       "minimum": 1,
+       "type": "integer"
       },
       {
        "type": "null"

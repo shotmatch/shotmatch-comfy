@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2
+
+- Render Clip: 4K clips are priced by the frame, as on ShotMatch since 30 December 2026 (1 credit for every 6 frames). HD prices do not change.
+- Render Clip: `credit_limit` is also checked by ShotMatch on the file itself. Above it, the job is refused and no credit is used.
+
 ## 1.1.1
 
 - Grain: new black and white film `bw_fine_100`.

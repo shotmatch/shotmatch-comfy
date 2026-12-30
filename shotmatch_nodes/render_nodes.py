@@ -4,6 +4,7 @@ import asyncio
 import logging
 import math
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
 
 import folder_paths
@@ -20,7 +21,10 @@ COST_ONLY = "show cost only"
 MAX_CLIP_SECONDS = 90
 MAX_CLIP_BYTES = 1000 * 1000 * 1000
 CLIP_TIMEOUT = 3600.0
-CLIP_RATES = {"pro": 1, "perfect": 2}  # credits per second
+CLIP_RATES = {"pro": 1, "perfect": 2}  # credits per second, in HD
+FRAMES_PER_CREDIT = 6  # in 4K, where "perfect" adds its extra credit per second
+HD_LONG_EDGE = 2112  # above this long side, a clip is 4K
+PLANS_IN_4K = ("business", "studio")  # the other plans render in 1080p, at the HD price
 
 
 def _check_cancel() -> None:
@@ -305,12 +309,12 @@ class ShotMatchRenderClip(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="ShotMatchRenderClip",
-            display_name="ShotMatch Render Clip (1-2 credits per second)",
+            display_name="ShotMatch Render Clip (HD: 1-2 credits per second)",
             category="ShotMatch/Render",
             description=(
                 "Applies the chain of settings to a clip, with grain, dust and flicker that move from frame to frame. "
-                "Needs a paid ShotMatch plan. Up to 90 seconds. Per started second: 1 credit in pro quality, "
-                "2 in perfect. A render can take many minutes."
+                "Needs a paid ShotMatch plan. Up to 90 seconds. In HD, per started second: 1 credit in pro "
+                "quality, 2 in perfect. In 4K: 1 credit for every 6 frames, plus 1 per second in perfect. A render can take many minutes."
             ),
             inputs=[
                 io.Video.Input("video"),
@@ -328,12 +332,10 @@ class ShotMatchRenderClip(io.ComfyNode):
     async def execute(cls, video, stack, quality, mode, credit_limit) -> io.NodeOutput:
         path, payload = stacks.clip_request(stack)
         payload["quality"] = quality
-        seconds = await asyncio.to_thread(video.get_duration)
-        cost = _clip_cost(seconds, quality)
+        price = await asyncio.to_thread(_clip_price, video, quality)
         if mode == COST_ONLY:
-            info = _show(cls, f"About {_credits(cost)} for {seconds:.1f} s: {stacks.describe(stack, clip=True)}")
-            return io.NodeOutput(video, info)
-        _check_limit(cost, credit_limit, f"{seconds:.1f} seconds")
+            return io.NodeOutput(video, _show(cls, f"{price}: {stacks.describe(stack, clip=True)}"))
+        _check_limit(price.hd, credit_limit, price.length)
         api_key = load_api_key()
 
         folder = Path(folder_paths.get_temp_directory())
@@ -350,36 +352,64 @@ class ShotMatchRenderClip(io.ComfyNode):
             size = source.stat().st_size
             if size > MAX_CLIP_BYTES:
                 raise ShotMatchError(f"This clip is {size / 1e9:.1f} GB. The limit is 1 GB. Nothing was sent.")
-            seconds = await asyncio.to_thread(InputImpl.VideoFromFile(str(source)).get_duration)
-            cost = _clip_cost(seconds, quality)
-            _check_limit(cost, credit_limit, f"{seconds:.1f} seconds")
-            payload["duration"] = round(seconds, 3)
-            _show(cls, f"About {_credits(cost)} for {seconds:.1f} s")
+            price = await asyncio.to_thread(_clip_price, InputImpl.VideoFromFile(str(source)), quality)
+            _check_limit(price.hd, credit_limit, price.length)
+            payload["duration"] = round(price.seconds, 3)
+            _show(cls, str(price))
 
             digest = await asyncio.to_thread(api.file_digest, source)
             key = api.job_key(api_key, path, payload, [digest])
             async with api.Client(api_key, _check_cancel) as client:
 
                 async def make_payload():
-                    return {**payload, "video_key": await client.upload_clip(source)}
+                    # Only a plan that renders in 4K pays the 4K price: ask before a long upload.
+                    if price.four_k > credit_limit and await client.plan() in PLANS_IN_4K:
+                        _check_limit(price.four_k, credit_limit, f"{price.length} in 4K")
+                    # ShotMatch reads the file itself: above this price, it refuses and takes nothing.
+                    # Not part of the job key: a new limit still finds a job already paid.
+                    return {**payload, "video_key": await client.upload_clip(source), "max_credits": credit_limit}
 
                 await client.run_to_file(key, path, make_payload, partial, CLIP_TIMEOUT)
                 partial.replace(result)
                 api.JOBS.forget(key)
-                info = _show(cls, _summary("Clip done", cost, client))
+                info = _show(cls, _summary("Clip done", client.credits_required or price.four_k or price.hd, client))
         finally:
             source.unlink(missing_ok=True)
             partial.unlink(missing_ok=True)
         return io.NodeOutput(InputImpl.VideoFromFile(str(result)), info)
 
 
-def _clip_cost(seconds: float, quality: str) -> int:
+@dataclass(frozen=True)
+class ClipPrice:
+    seconds: float
+    hd: int
+    four_k: int  # 0 when the clip is not 4K
+
+    @property
+    def length(self) -> str:
+        return f"{self.seconds:.1f} seconds"
+
+    def __str__(self) -> str:
+        if self.four_k:
+            return (f"About {_credits(self.four_k)} for {self.seconds:.1f} s in 4K "
+                    f"({self.hd} if your plan renders in 1080p)")
+        return f"About {_credits(self.hd)} for {self.seconds:.1f} s"
+
+
+def _clip_price(video, quality: str) -> ClipPrice:
+    """An estimate. ShotMatch decides the price on the file, and never takes more than credit_limit."""
+    seconds = video.get_duration()
     if not 0.1 <= seconds <= MAX_CLIP_SECONDS:
         raise ShotMatchError(
             f"This clip lasts {seconds:.1f} seconds. ShotMatch takes clips up to {MAX_CLIP_SECONDS} seconds. "
             "Nothing was sent."
         )
-    return math.ceil(round(seconds, 3)) * CLIP_RATES[quality]
+    started = math.ceil(round(seconds, 3))
+    four_k = 0
+    if max(video.get_dimensions()) > HD_LONG_EDGE:
+        frames = round(seconds * float(video.get_frame_rate()))
+        four_k = math.ceil(max(frames, 1) / FRAMES_PER_CREDIT) + started * (CLIP_RATES[quality] - 1)
+    return ClipPrice(seconds, started * CLIP_RATES[quality], four_k)
 
 
 NODES = [ShotMatchRender, ShotMatchOneClickLook, ShotMatchRenderClip, ShotMatchColorMatch, ShotMatchExportLUT]

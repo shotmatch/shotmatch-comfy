@@ -9,6 +9,7 @@ import io as bytesio
 import json
 import sys
 import types
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -85,7 +86,16 @@ def _install_comfy_stub():
             self.path = path
 
         def get_duration(self):
-            return float(Path(self.path).read_bytes().split(b"|")[1])
+            return self._read(1)
+
+        def get_dimensions(self):
+            return 100, int(self._read(2))
+
+        def get_frame_rate(self):
+            return Fraction(self._read(3))
+
+        def _read(self, index):
+            return float(Path(self.path).read_bytes().split(b"|")[index])
 
     folder_paths = types.ModuleType("folder_paths")
     folder_paths.get_output_directory = lambda: str(STATE.folder / "output")
@@ -183,6 +193,7 @@ class Mock:
         self.on_submit = lambda: None
         self.result = lambda sent: Image.eval(sent, lambda v: 255 - v)
         self.balance = 100
+        self.plan = "pro"
 
     def app(self):
         app = web.Application(client_max_size=64_000_000)
@@ -198,6 +209,7 @@ class Mock:
         app.router.add_post(api + "/stacks/apply-video", self.submit_clip)
         app.router.add_post(api + "/lut/export/before-after", self.lut)
         app.router.add_get(api + "/looks", self.looks)
+        app.router.add_get(api + "/account", self.account)
         return app
 
     def base(self, request):
@@ -224,6 +236,10 @@ class Mock:
             {"category": "Film Format", "name": "new_format"}, {"category": "Film Format", "name": "cinestill_800t"},
             {"category": "Cinematic", "name": "some_film_title"},
         ]})
+
+    async def account(self, request):
+        self.events.append("account")
+        return web.json_response({"success": True, "plan": self.plan})
 
     async def presign(self, request):
         self.events.append("presign")
